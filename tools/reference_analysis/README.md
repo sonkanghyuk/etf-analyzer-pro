@@ -1,6 +1,6 @@
 # 레퍼런스 영상 분석 도구
 
-[`docs/supetv_editing_bible.md`](../../docs/supetv_editing_bible.md)의 수치를 만든 스크립트들이다. 표준 라이브러리, Pillow, numpy, ffmpeg만 쓴다.
+[`docs/supetv_editing_bible.md`](../../docs/supetv_editing_bible.md)와 [`docs/ed_dark_minimal_bible.md`](../../docs/ed_dark_minimal_bible.md)의 수치를 만든 스크립트들이다. 표준 라이브러리, Pillow, numpy, ffmpeg만 쓴다.
 
 | 스크립트 | 하는 일 |
 |---|---|
@@ -9,6 +9,8 @@
 | `script_stats.py` | 말 속도, 문장 길이, 어미 분포, 자막 청크 추정 |
 | `storyboard_stats.py` | 일정 간격 프레임으로 화면 유형 비율, 화면 변화 빈도, 슬라이드 배경색 |
 | `contact_sheet.py` | 타임스탬프 라벨을 붙인 5×4 컨택트시트 |
+| `storyboard_fetch.py` | info.json → 가장 큰 스토리보드를 타임스탬프 프레임으로 자르고, 고해상도 자동 프레임(maxres1~3)·썸네일을 받음(영상 본편이 막힌 환경용) |
+| `talkinghead_stats.py` | 토킹헤드형 레퍼런스: A-Roll·PIP·다이어그램·B-roll 비율, 구간 길이, 펀치인(머리 폭 변화) 횟수 |
 | `spec_preview.py` | 바이블 수치만으로 1920×1080 규격 프레임을 그림. `--overlay ref.jpg`로 레퍼런스와 겹쳐 정렬 검증 |
 
 ```bash

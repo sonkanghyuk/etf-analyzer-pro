@@ -1,0 +1,129 @@
+{
+ "20261123_3gV0FBoSKeU": {
+  "duration_s": 252,
+  "sentences": 60,
+  "syllables_per_min": 442,
+  "chars_per_sec": 7.37,
+  "sentence_chars(no space) median/mean/p90": [
+   31,
+   30.9,
+   45
+  ],
+  "sentence_eojeol median/mean": [
+   11,
+   10.6
+  ],
+  "sec_per_sentence": 4.2,
+  "endings_%": {
+   "~요(기타)": 46.7,
+   "~죠/~죠?": 20.0,
+   "~습니다/~ㅂ니다": 13.3,
+   "~고요": 8.3,
+   "~다(평서)": 5.0,
+   "기타": 5.0,
+   "~까요?": 1.7
+  },
+  "question_%": 8.3,
+  "numbers_per_min": 0.0,
+  "est_subtitle_chunks": 127,
+  "est_chunk_len(with space) median/mean": [
+   21,
+   18.6
+  ],
+  "est_sec_per_chunk": 1.98
+ },
+ "20261127_bqeRBKZb5Hk": {
+  "duration_s": 324,
+  "sentences": 77,
+  "syllables_per_min": 436,
+  "chars_per_sec": 7.27,
+  "sentence_chars(no space) median/mean/p90": [
+   27,
+   30.6,
+   53
+  ],
+  "sentence_eojeol median/mean": [
+   9,
+   10.6
+  ],
+  "sec_per_sentence": 4.21,
+  "endings_%": {
+   "~요(기타)": 61.0,
+   "~습니다/~ㅂ니다": 15.6,
+   "~죠/~죠?": 15.6,
+   "기타": 5.2,
+   "~고요": 2.6
+  },
+  "question_%": 2.6,
+  "numbers_per_min": 0.0,
+  "est_subtitle_chunks": 165,
+  "est_chunk_len(with space) median/mean": [
+   21,
+   18.2
+  ],
+  "est_sec_per_chunk": 1.96
+ },
+ "20261129_PWTOjW-SWw8": {
+  "duration_s": 275,
+  "sentences": 66,
+  "syllables_per_min": 403,
+  "chars_per_sec": 6.71,
+  "sentence_chars(no space) median/mean/p90": [
+   28,
+   28.0,
+   44
+  ],
+  "sentence_eojeol median/mean": [
+   10,
+   10.2
+  ],
+  "sec_per_sentence": 4.17,
+  "endings_%": {
+   "~요(기타)": 56.1,
+   "~죠/~죠?": 15.2,
+   "~습니다/~ㅂ니다": 15.2,
+   "기타": 7.6,
+   "~고요": 6.1
+  },
+  "question_%": 0.0,
+  "numbers_per_min": 0.0,
+  "est_subtitle_chunks": 131,
+  "est_chunk_len(with space) median/mean": [
+   21,
+   18.3
+  ],
+  "est_sec_per_chunk": 2.1
+ },
+ "20261201_R7pXzOAsp60": {
+  "duration_s": 325,
+  "sentences": 81,
+  "syllables_per_min": 421,
+  "chars_per_sec": 7.02,
+  "sentence_chars(no space) median/mean/p90": [
+   24,
+   28.1,
+   51
+  ],
+  "sentence_eojeol median/mean": [
+   8,
+   9.7
+  ],
+  "sec_per_sentence": 4.01,
+  "endings_%": {
+   "~요(기타)": 50.6,
+   "~죠/~죠?": 16.0,
+   "~습니다/~ㅂ니다": 13.6,
+   "기타": 9.9,
+   "~고요": 7.4,
+   "~다(평서)": 2.5
+  },
+  "question_%": 7.4,
+  "numbers_per_min": 1.7,
+  "est_subtitle_chunks": 164,
+  "est_chunk_len(with space) median/mean": [
+   21,
+   17.7
+  ],
+  "est_sec_per_chunk": 1.98
+ }
+}
