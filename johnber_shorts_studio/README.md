@@ -10,6 +10,8 @@
 
 > 이 폴더는 같은 저장소의 ETF Analyzer(Streamlit, 상위 폴더)와 독립된 프로그램입니다. 기존 파일은 수정하지 않았습니다.
 
+> **인스타그램 릴스**는 쇼츠와 별도 경로입니다(결론 먼저 재배열 · 훅 표지 · 숫자/표 카드 · 캡션 패키지): `python tools/make_reel.py 계획.json` — [docs/REELS.md](docs/REELS.md)
+
 ## 1. 설치 (Windows)
 
 1. **Python 3.10 이상** 설치: <https://www.python.org/downloads/windows/> — 설치 화면에서 *Add python.exe to PATH* 체크.
