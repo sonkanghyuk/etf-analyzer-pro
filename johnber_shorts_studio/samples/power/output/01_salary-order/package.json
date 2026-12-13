@@ -1,0 +1,389 @@
+{
+  "id": "01",
+  "style": "power",
+  "renderer": "power-v1",
+  "title": [
+    "월급날마다 통장이",
+    "텅 비는 진짜 이유"
+  ],
+  "duration_s": 38.0,
+  "stats": {
+    "shots": 9,
+    "shot_avg_s": 4.22,
+    "shot_max_s": 7.03,
+    "captions": 17,
+    "caption_avg_s": 2.05,
+    "caption_styles": {
+      "gothic": 10,
+      "brush": 1,
+      "label": 1,
+      "hand": 2,
+      "serif": 1,
+      "serif_yellow": 2
+    },
+    "speed": 1.15,
+    "inserts": 4,
+    "stickers": 1,
+    "sfx": 6,
+    "bgm": false
+  },
+  "qa": [
+    {
+      "check": "1080×1920 · H.264/AAC · 30fps",
+      "status": "PASS",
+      "detail": "1080×1920 h264/aac"
+    },
+    {
+      "check": "제목: 흰색/노랑 2줄, 폭 945px 맞춤",
+      "status": "PASS",
+      "detail": "1줄 915×114px / 2줄 862×114px"
+    },
+    {
+      "check": "화면 배치가 레퍼런스 실측값과 일치",
+      "status": "PASS",
+      "detail": "출력 프레임 실측: 제목 [흰색 y264 폭915, 노랑 y386 폭862], 영상 상자 y468~1476"
+    },
+    {
+      "check": "자막: 최대 2줄, 상자 안",
+      "status": "PASS",
+      "detail": "자막 17개 모두 2줄 이하"
+    },
+    {
+      "check": "말하는 구간에 자막 누락 없음",
+      "status": "PASS",
+      "detail": "자막 17개"
+    },
+    {
+      "check": "글꼴 대체 없이 표시",
+      "status": "PASS",
+      "detail": "모든 글자가 지정 글꼴에 있음"
+    },
+    {
+      "check": "길이",
+      "status": "PASS",
+      "detail": "38.00s"
+    },
+    {
+      "check": "의미 보존(원문 대조)",
+      "status": "CHECK",
+      "detail": "package.md의 원문 대조표로 최종 확인(자동 판정 불가)"
+    }
+  ],
+  "warnings": [],
+  "source_ranges": [
+    {
+      "order": 1,
+      "start": "00:00:00.000",
+      "end": "00:00:45.990",
+      "cuts": [
+        [
+          "00:00:08.100",
+          "00:00:10.380"
+        ]
+      ],
+      "out": [
+        0.0,
+        38.0
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.35,
+      "end": 1.89,
+      "text": "월급은 들어왔는데",
+      "style": "gothic",
+      "lines": 1
+    },
+    {
+      "start": 1.89,
+      "end": 3.05,
+      "text": "통장은 왜 항상",
+      "style": "gothic",
+      "lines": 1
+    },
+    {
+      "start": 3.05,
+      "end": 4.4,
+      "text": "비어 있을까요?",
+      "style": "gothic",
+      "lines": 1
+    },
+    {
+      "start": 4.67,
+      "end": 6.94,
+      "text": "범인은 커피값이\n아니었습니다..",
+      "style": "brush",
+      "lines": 2
+    },
+    {
+      "start": 7.13,
+      "end": 8.74,
+      "text": "한 달 고정 지출을",
+      "style": "gothic",
+      "lines": 1
+    },
+    {
+      "start": 8.74,
+      "end": 10.35,
+      "text": "전부 적어 봤더니",
+      "style": "gothic",
+      "lines": 1
+    },
+    {
+      "start": 10.57,
+      "end": 12.29,
+      "text": "구독료만 여덟 개,",
+      "style": "gothic",
+      "lines": 1
+    },
+    {
+      "start": 12.29,
+      "end": 15.3,
+      "text": "9만 7천 원",
+      "style": "label",
+      "lines": 1
+    },
+    {
+      "start": 15.56,
+      "end": 17.49,
+      "text": "\"이걸 내가 다 쓰고 있었다고?\"",
+      "style": "hand",
+      "lines": 2
+    },
+    {
+      "start": 17.79,
+      "end": 20.09,
+      "text": "안 쓰는 구독 다섯 개를 끊고",
+      "style": "gothic",
+      "lines": 2
+    },
+    {
+      "start": 20.09,
+      "end": 22.81,
+      "text": "그 돈을 자동이체로 돌렸습니다",
+      "style": "gothic",
+      "lines": 2
+    },
+    {
+      "start": 23.07,
+      "end": 26.46,
+      "text": "그런데 석 달 뒤,\n잔고는 그대로였습니다",
+      "style": "serif",
+      "lines": 2
+    },
+    {
+      "start": 26.76,
+      "end": 28.93,
+      "text": "알고 보니 자동이체 날짜가",
+      "style": "serif_yellow",
+      "lines": 2
+    },
+    {
+      "start": 28.93,
+      "end": 31.49,
+      "text": "월급날보다 하루 빨랐던 겁니다",
+      "style": "serif_yellow",
+      "lines": 2
+    },
+    {
+      "start": 31.75,
+      "end": 33.17,
+      "text": "순서만 바꿨더니",
+      "style": "gothic",
+      "lines": 1
+    },
+    {
+      "start": 33.17,
+      "end": 34.99,
+      "text": "저축이 시작됐습니다",
+      "style": "gothic",
+      "lines": 1
+    },
+    {
+      "start": 35.34,
+      "end": 37.57,
+      "text": "돈은 의지가 아니라\n순서였네..",
+      "style": "hand",
+      "lines": 2
+    }
+  ],
+  "inserts": [
+    {
+      "n": 1,
+      "file": "ledger.png",
+      "kind": "image",
+      "start": 7.03,
+      "end": 10.57,
+      "zoom": [
+        1.0,
+        1.08
+      ],
+      "fit": "cover"
+    },
+    {
+      "n": 2,
+      "file": "subscriptions.png",
+      "kind": "image",
+      "start": 10.57,
+      "end": 15.3,
+      "zoom": [
+        1.0,
+        1.06
+      ],
+      "fit": "cover"
+    },
+    {
+      "n": 3,
+      "file": "transfer.mp4",
+      "kind": "video",
+      "start": 17.8,
+      "end": 22.8,
+      "zoom": [
+        1.0,
+        1.0
+      ],
+      "fit": "cover"
+    },
+    {
+      "n": 4,
+      "file": "calendar.png",
+      "kind": "image",
+      "start": 26.77,
+      "end": 31.5,
+      "zoom": [
+        1.12,
+        1.0
+      ],
+      "fit": "cover"
+    }
+  ],
+  "stickers": [
+    {
+      "n": 1,
+      "file": "mascot.png",
+      "start": 35.33,
+      "end": 38.0,
+      "mode": "bottom",
+      "blur": true
+    }
+  ],
+  "sfx": [
+    {
+      "at": 7.03,
+      "sound": "whoosh"
+    },
+    {
+      "at": 10.57,
+      "sound": "whoosh"
+    },
+    {
+      "at": 17.8,
+      "sound": "whoosh"
+    },
+    {
+      "at": 26.77,
+      "sound": "whoosh"
+    },
+    {
+      "at": 35.33,
+      "sound": "pop"
+    },
+    {
+      "at": 4.67,
+      "sound": "impact"
+    }
+  ],
+  "adjustments": [
+    "자료화면 1: 시작을 0.10초 당겨 전환점(7.03s)에 붙임",
+    "자료화면 1: 끝을 0.23초 늘려 자료화면 2 시작(10.57s)에 붙임"
+  ],
+  "ledger": [
+    {
+      "n": 1,
+      "clip": 1,
+      "src": "00:00:00.400–00:00:05.065",
+      "original": "월급은 들어왔는데 통장은 왜 항상 비어 있을까요?",
+      "shown": "월급은 들어왔는데 통장은 왜 항상 비어 있을까요?",
+      "fixes": []
+    },
+    {
+      "n": 2,
+      "clip": 1,
+      "src": "00:00:05.365–00:00:07.978",
+      "original": "범인은 커피값이 아니었습니다.",
+      "shown": "범인은 커피값이 아니었습니다.",
+      "fixes": []
+    },
+    {
+      "n": 3,
+      "clip": 1,
+      "src": "00:00:10.481–00:00:14.180",
+      "original": "한 달 고정 지출을 전부 적어 봤더니",
+      "shown": "한 달 고정 지출을 전부 적어 봤더니",
+      "fixes": []
+    },
+    {
+      "n": 4,
+      "clip": 1,
+      "src": "00:00:14.430–00:00:19.875",
+      "original": "구독료만 여덟 개, 합쳐서 9만 7천 원이 나왔습니다.",
+      "shown": "구독료만 여덟 개, 합쳐서 9만 7천 원이 나왔습니다.",
+      "fixes": []
+    },
+    {
+      "n": 5,
+      "clip": 1,
+      "src": "00:00:20.175–00:00:22.390",
+      "original": "\"이걸 내가 다 쓰고 있었다고?\"",
+      "shown": "\"이걸 내가 다 쓰고 있었다고?\"",
+      "fixes": []
+    },
+    {
+      "n": 6,
+      "clip": 1,
+      "src": "00:00:22.740–00:00:28.508",
+      "original": "안 쓰는 구독 다섯 개를 끊고 그 돈을 자동이체로 돌렸습니다.",
+      "shown": "안 쓰는 구독 다섯 개를 끊고 그 돈을 자동이체로 돌렸습니다.",
+      "fixes": []
+    },
+    {
+      "n": 7,
+      "clip": 1,
+      "src": "00:00:28.808–00:00:32.707",
+      "original": "그런데 석 달 뒤, 잔고는 그대로였습니다.",
+      "shown": "그런데 석 달 뒤, 잔고는 그대로였습니다.",
+      "fixes": []
+    },
+    {
+      "n": 8,
+      "clip": 1,
+      "src": "00:00:33.057–00:00:38.494",
+      "original": "알고 보니 자동이체 날짜가 월급날보다 하루 빨랐던 겁니다.",
+      "shown": "알고 보니 자동이체 날짜가 월급날보다 하루 빨랐던 겁니다.",
+      "fixes": []
+    },
+    {
+      "n": 9,
+      "clip": 1,
+      "src": "00:00:38.794–00:00:42.522",
+      "original": "순서만 바꿨더니 저축이 시작됐습니다.",
+      "shown": "순서만 바꿨더니 저축이 시작됐습니다.",
+      "fixes": []
+    },
+    {
+      "n": 10,
+      "clip": 1,
+      "src": "00:00:42.922–00:00:45.487",
+      "original": "돈은 의지가 아니라 순서였네..",
+      "shown": "돈은 의지가 아니라 순서였네..",
+      "fixes": []
+    }
+  ],
+  "files": {
+    "video": "power.mp4",
+    "cover": "cover.jpg",
+    "srt": "captions.srt",
+    "qa_frames": "qa_frames.jpg"
+  }
+}

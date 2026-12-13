@@ -1,0 +1,118 @@
+{
+  "_note": "파워스타일 렌더링 데모 — 대본·숫자·그림·음성(기계 합성)은 모두 가상의 자료입니다. 실제 금융 정보가 아닙니다.",
+  "project_title": "파워스타일 데모(가상 대본)",
+  "source": "input/talk.mp4",
+  "subtitles": "input/talk.srt",
+  "videos": [
+    {
+      "id": "01",
+      "slug": "salary-order",
+      "title": [
+        "월급날마다 통장이",
+        "텅 비는 진짜 이유"
+      ],
+      "speed": 1.15,
+      "clips": [
+        {
+          "start": 0,
+          "end": 45.99,
+          "focus": [
+            0.5,
+            0.42
+          ],
+          "cuts": [
+            [
+              8.1,
+              10.38
+            ]
+          ],
+          "punch_in": 1.12
+        }
+      ],
+      "caption_style": "gothic",
+      "caption_rules": [
+        {
+          "match": "범인은 커피값이 아니었습니다",
+          "style": "brush",
+          "text": "범인은 커피값이\n아니었습니다.."
+        },
+        {
+          "match": "9만 7천 원이 나왔습니다",
+          "style": "label",
+          "text": "9만 7천 원"
+        },
+        {
+          "match": "그런데 석 달 뒤, 잔고는 그대로였습니다",
+          "style": "serif",
+          "text": "그런데 석 달 뒤,\n잔고는 그대로였습니다"
+        },
+        {
+          "match": "알고 보니 자동이체 날짜가 월급날보다 하루 빨랐던 겁니다",
+          "style": "serif_yellow"
+        },
+        {
+          "match": "돈은 의지가 아니라 순서였네",
+          "text": "돈은 의지가 아니라\n순서였네.."
+        }
+      ],
+      "inserts": [
+        {
+          "on": "한 달 고정 지출을",
+          "until": "적어 봤더니",
+          "file": "broll/ledger.png",
+          "zoom": [
+            1.0,
+            1.08
+          ]
+        },
+        {
+          "on": "구독료만",
+          "until": "나왔습니다",
+          "file": "broll/subscriptions.png",
+          "zoom": [
+            1.0,
+            1.06
+          ]
+        },
+        {
+          "on": "안 쓰는 구독",
+          "until": "돌렸습니다",
+          "file": "broll/transfer.mp4"
+        },
+        {
+          "on": "알고 보니",
+          "until": "빨랐던 겁니다",
+          "file": "broll/calendar.png",
+          "zoom": [
+            1.12,
+            1.0
+          ]
+        }
+      ],
+      "mosaic": [
+        {
+          "insert": 1,
+          "box": [
+            0.26,
+            0.55,
+            0.52,
+            0.11
+          ]
+        }
+      ],
+      "stickers": [
+        {
+          "on": "돈은 의지가 아니라",
+          "to_end": true,
+          "image": "assets/mascot.png",
+          "mode": "bottom"
+        }
+      ],
+      "sfx_auto": {
+        "insert": "whoosh",
+        "sticker": "pop",
+        "brush": "impact"
+      }
+    }
+  ]
+}

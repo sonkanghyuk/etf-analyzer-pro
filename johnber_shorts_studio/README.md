@@ -6,11 +6,13 @@
 - 원본 가로 영상은 기본적으로 **잘리지 않게 전체 보존(contain)** 해서 세로 화면 가운데에 넣고, 위에 제목·아래에 자막을 배치합니다. 얼굴 자동 크롭은 쓰지 않습니다.
 - 미리보기와 최종 MP4는 **같은 렌더러가 만든 같은 PNG**(제목·자막·강조)와 **같은 시간 매핑(EDL)** 을 씁니다.
 - AI 키가 없어도 SRT/수동 자막 + 수동 구간 → MP4 출력은 모두 동작합니다. 가짜 AI 결과는 만들지 않습니다.
-- 참고 서비스(ENLIT)의 로고·템플릿 이미지·글꼴은 포함하지 않았습니다. 동봉 글꼴은 SIL OFL 1.1 나눔 글꼴(`fonts/OFL-NANUM.txt`)뿐입니다.
+- 참고 서비스(ENLIT)의 로고·템플릿 이미지·글꼴은 포함하지 않았습니다. 동봉 글꼴은 모두 SIL OFL 1.1입니다(나눔 계열 `fonts/OFL-NANUM.txt`, 파워스타일용 4종 `fonts/OFL-*.txt`).
 
 > 이 폴더는 같은 저장소의 ETF Analyzer(Streamlit, 상위 폴더)와 독립된 프로그램입니다. 기존 파일은 수정하지 않았습니다.
 
 > **인스타그램 릴스**는 쇼츠와 별도 경로입니다(결론 먼저 재배열 · 훅 표지 · 숫자/표 카드 · 캡션 패키지): `python tools/make_reel.py 계획.json` — [docs/REELS.md](docs/REELS.md)
+
+> **파워스타일 쇼츠**도 별도 경로입니다(제목 2줄 흰색/노랑 · 15:14 영상 상자 · 자막 6종 · 자료화면 · 리액션 스티커): `python tools/make_power.py 계획.json` — [docs/POWER_STYLE.md](docs/POWER_STYLE.md)
 
 ## 1. 설치 (Windows)
 
