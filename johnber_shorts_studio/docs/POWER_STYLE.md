@@ -9,6 +9,7 @@ python tools/analyze_reference.py 영상_또는_사진 … --out 보고서폴더
 ```
 
 예시: `samples/power/demo_plan.json` → 결과 `samples/power/output/01_salary-order/` (대본·숫자·그림·음성 모두 가상으로 만든 렌더링 데모)
+발표용 요약(PPT 샘플, 13장): `docs/파워스타일_분석_샘플.pptx`
 
 ---
 
