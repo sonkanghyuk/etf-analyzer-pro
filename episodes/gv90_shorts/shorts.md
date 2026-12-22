@@ -57,7 +57,7 @@ title: GV90 한 대 값이면 니오 ES9 거의 두 대
 desc: GV90 네오룬 4인승 2억 3,950만원, 니오 ES9 최고급 1억 2,670만원. 차이만 1억 1,280만원, 1.89배입니다. 한국과 중국 최고급 전기차 7대를 가격순으로 줄 세워 봤습니다. (중국 판매가, 1위안=201.75원 환산. 세금·조건이 달라 단순 비교입니다)
 tags: #GV90 #니오ES9 #중국전기차 #제네시스 #전기차가격
 pin: 같은 돈이면 GV90 1대, ES9 거의 2대. 어느 쪽인가요?
-::: hook at=393.68 photo=media/gv90_red_wide.jpg focus="0,0.5" photo2=media/es9_wide.jpg focus2="0,0.5" mid="=" top="GV90 한 대 값이면" main="ES9 거의 두 대" label="GV90 네오룬|니오 ES9" \
+::: hook at=393.68 photo=media/gv90_red_wide.jpg focus="0,0.5" photo2=media/es9_wide.jpg focus2="0,0.5" mid="VS" top="GV90 한 대 값이면" main="ES9 거의 두 대" label="GV90 네오룬|니오 ES9" \
     tags="2억 3,950만|1억 2,670만" cues=394.4,395.6 credit="Damian B Oh, CC BY-SA 4.0 / JustAnotherCarDesigner, CC0"
 ::: big at=397.68 icon=coin label="최고급끼리 가격 차이" value="1억 1,280만원" sub="*1.89배*" cues=399.2,401.6 note="중국 판매가를 1위안=201.75원으로 환산"
 ::: pic at=343.21 photo=media/m9_wide.jpg crop="140,0,1480,525" mosaic="185,0,380,122" focus="0,0.5" photo2=media/es9_wide.jpg focus2="0,0.5" label="아이토 M9|니오 ES9" cap="중국 최고급 전기차도 있다" \
