@@ -204,5 +204,8 @@ def mix(ctx: dict, tl, events: list[tuple[float, str]], out: Path) -> Path:
         for i in range(0, total, SR * 20):
             w.writeframes((np.clip(buf[i:i + SR * 20], -0.98, 0.98) * 32767).astype("<i2").tobytes())
     del buf
-    raw.unlink(missing_ok=True)
+    try:
+        raw.unlink(missing_ok=True)
+    except PermissionError:                        # 윈도우에서 파일이 잠깐 잡혀 있으면 두고, 다음 렌더 때 덮어쓴다
+        pass
     return out

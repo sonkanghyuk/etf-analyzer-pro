@@ -261,3 +261,34 @@ def test_generated_sounds():
     for name, sec in (("chime", 1.5), ("sting", 3.0), ("pop", 0.12), ("tick", 0.09), ("swish", 0.3), ("whoosh", 0.5)):
         x = sound.MAKE[name]()
         assert len(x) == pytest.approx(sec * sound.SR, abs=2) and 0.3 < np.abs(x).max() < 0.95 and abs(x[-1]) < 0.01
+
+
+def test_help_works_on_korean_windows_console():
+    """한글 윈도우에서 출력이 파이프로 넘어가면 기본 인코딩이 cp949라 '—' 같은 글자를 쓰지 못한다."""
+    import os
+    import subprocess
+    import sys
+    env = {**os.environ, "PYTHONIOENCODING": "cp949:strict", "PYTHONUTF8": "0"}
+    r = subprocess.run([sys.executable, "-m", "longform_studio", "--help"], cwd=Path(__file__).parents[2], env=env, capture_output=True)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+    assert "gallery" in r.stdout.decode("utf-8")
+
+
+def test_long_cut_list_is_nested_not_chained():
+    """새 ffmpeg는 더하기가 100개 넘게 이어진 식을 거부한다. 20분 녹화면 쉼이 400곳을 넘으므로 반씩 묶여 있어야 한다."""
+    r = [(i * 10, i * 10 + 4) for i in range(150)]
+    q = media.within(r)
+    depth, plus, deepest = 0, [0], 0
+    for c in q:
+        if c == "(":
+            depth += 1
+            plus[depth:] = [0]
+            deepest = max(deepest, depth)
+        elif c == ")":
+            depth -= 1
+        elif c == "+":
+            plus[depth] += 1
+            assert plus[depth] == 1
+    assert q.count("between") == 150 and deepest <= 10
+    f = eval(f"lambda n, between: {q}")
+    assert [f(n, lambda v, a, b: int(a <= v <= b)) for n in range(1500)] == [int(n % 10 <= 4) for n in range(1500)]

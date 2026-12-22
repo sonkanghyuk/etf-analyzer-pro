@@ -15,6 +15,8 @@ Claude Code를 **이 저장소 폴더에서 PC로** 열고 말한다.
 
 ## 설치 (PC에서 한 번)
 
+Python 3.10 이상과 ffmpeg가 필요하다. ffmpeg 6.1과 9.1에서 시험했다.
+
 ```powershell
 winget install Gyan.FFmpeg          # Mac: brew install ffmpeg
 pip install -r longform_studio/requirements.txt

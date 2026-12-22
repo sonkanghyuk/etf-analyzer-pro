@@ -178,3 +178,18 @@ def test_subtitle_bar_hidden_only_during_inserts(episode):
             assert mid > 520                                 # 밝은 종이만 보인다
         elif not s.insert:
             assert mid < 300                                 # 검은 바
+
+
+@ffmpeg
+def test_same_scene_twice_can_render_at_once(episode):
+    """똑같은 장면이 두 번 나오면 두 작업이 같은 파일을 동시에 만든다. 서로의 임시 파일을 지우면 안 된다."""
+    from concurrent.futures import ThreadPoolExecutor
+    pl = plan.load(episode)
+    ctx = compose.make_context(episode, pl)
+    tl = compose.timeline(episode, pl["scenes"], ctx["info"]["duration"])
+    seg = next(s for s in tl.segs if s.scene["kind"] == "rings")
+    compose.render_seg(ctx, seg, None).unlink()
+    with ThreadPoolExecutor(3) as ex:
+        made = list(ex.map(lambda _: compose.render_seg(ctx, seg, None), range(3)))
+    assert len(set(made)) == 1 and made[0].stat().st_size > 1000
+    assert not list(ctx["work"].glob("tmp_*"))

@@ -8,6 +8,7 @@
   python -m longform_studio check  episodes/<이름>      자막·장면 규격 검사만
   python -m longform_studio render episodes/<이름> [--preview]
       → out/final.mp4, subtitles.srt, chapters.txt, qa_report.json, contact_*.jpg
+  python -m longform_studio gallery <폴더>              모든 화면 종류의 견본 → gallery_*.jpg
   python -m longform_studio fonts                       글꼴 내려받기(prepare·render 때 자동으로도 받는다)
 """
 from __future__ import annotations
@@ -246,4 +247,6 @@ def main(argv=None) -> None:
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):      # 한글 윈도우(cp949)에서 '—' 같은 글자 때문에 멈추지 않게
+        stream.reconfigure(encoding="utf-8", errors="replace")
     main()

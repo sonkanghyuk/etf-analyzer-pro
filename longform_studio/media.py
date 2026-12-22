@@ -122,6 +122,15 @@ def unmap_time(t: float, keep: list[tuple[float, float]]) -> float:
     return keep[-1][1] if keep else 0.0
 
 
+def within(ranges: list[tuple[int, int]]) -> str:
+    """프레임 번호 n이 구간들 중 하나에 들면 1이 되는 ffmpeg 식.
+    새 ffmpeg(8 이후 확인)는 100개 넘게 한 줄로 더한 식을 거부하므로, 반씩 괄호로 묶어 깊이를 줄인다."""
+    if len(ranges) == 1:
+        return "between(n,{},{})".format(*ranges[0])
+    h = len(ranges) // 2
+    return f"({within(ranges[:h])}+{within(ranges[h:])})"
+
+
 def trim(src: Path, out: Path, keep: list[tuple[float, float]], has_video: bool) -> None:
     """keep 구간만 이어 붙인다. 소리는 이음새마다 5ms로 겹쳐 틱 소리를 막고, 화면은 프레임 단위로 고른다."""
     fps, sr = brand()["canvas"]["fps"], 48000
@@ -144,7 +153,7 @@ def trim(src: Path, out: Path, keep: list[tuple[float, float]], has_video: bool)
     try:
         if has_video:
             script = out.with_suffix(".filter.txt")
-            pick = "+".join(f"between(n,{round(a * fps)},{round(b * fps) - 1})" for a, b in keep)
+            pick = within([(round(a * fps), round(b * fps) - 1) for a, b in keep])
             script.write_text(f"[0:v]fps={fps},select='{pick}',setpts=N/{fps}/TB[v]", encoding="utf-8")
             # 7.0부터 -filter_complex_script 는 폐지 예정 → 파일에서 읽는 -/filter_complex 사용
             opt = ["-/filter_complex", str(script)] if ffmpeg_major() >= 7 else ["-filter_complex_script", str(script)]

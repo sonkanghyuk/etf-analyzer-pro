@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -288,8 +289,7 @@ def still(ctx: dict, seg: Seg) -> Image.Image:
         pass
     if im.mode == "RGB":
         return im
-    tmp = ctx["work"] / f"still_{os.getpid()}"
-    tmp.mkdir(exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="tmp_", dir=ctx["work"]))
     try:
         args, graph = _shot(ctx, seg.shot or ("video", {}, seg.src0), 1, 0, tmp)
         media.run(["ffmpeg", "-y", "-v", "error", *args, "-filter_complex", graph, "-map", "[s0]", "-frames:v", "1", str(tmp / "a.png")])
@@ -317,8 +317,7 @@ def render_seg(ctx: dict, seg: Seg, prev: Seg | None) -> Path:
     ctx["used"].add(out.name)
     if out.exists():
         return out
-    tmp = work / f"tmp_{out.stem}_{os.getpid()}"
-    tmp.mkdir(exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="tmp_", dir=work))      # 똑같은 장면을 동시에 만들어도 겹치지 않게
     part = tmp / "part.mp4"
     try:
         if slide_only:
@@ -364,8 +363,10 @@ def logo_png(ep: Path, meta: dict, out: Path) -> Path:
 
 
 def _enable(zones: list[tuple[float, float]], fps: int, inside: bool = True) -> str:
-    q = "+".join(f"between(n,{round(a * fps)},{round(b * fps) - 1})" for a, b in zones)
-    return f":enable='{q if inside else f'not({q})'}'" if q else ""
+    if not zones:
+        return ""
+    q = media.within([(round(a * fps), round(b * fps) - 1) for a, b in zones])
+    return f":enable='{q if inside else f'not({q})'}'"
 
 
 def make_context(ep: Path, plan: dict) -> dict:
