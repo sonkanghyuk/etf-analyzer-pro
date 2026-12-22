@@ -1,5 +1,6 @@
 """세로 쇼츠: 계획서 읽기·받아쓰기 고치기·시간축·화면 배치·얼굴 가리기·아주 짧은 한 편."""
 import shutil
+import subprocess
 import wave
 
 import numpy as np
@@ -182,6 +183,60 @@ def test_mosaic_uses_original_coordinates_even_when_cropped(folder):
     assert red(q) > 5000 and q.getpixel((10, 10)) == (255, 255, 255)
     x, y = 270 - 200, 170 - 100
     assert len(q.crop((x, y, x + 90, y + 90)).getcolors(9999)) <= 81                 # 9×9칸으로 뭉갠다
+
+
+# ───────────────────────── 직접 찍은 영상 ─────────────────────────
+RED = (228, 1, 1)
+
+
+@pytest.fixture
+def clip(folder):
+    """2초(60장) 영상: 바탕은 한 장마다 4씩 밝아지고, 오른쪽에 빨간 점(얼굴 속 눈 하나 대신)이 있다."""
+    raw = bytearray()
+    for f in range(60):
+        im = Image.new("RGB", (640, 360), (f * 4,) * 3)
+        im.paste(RED, (516, 116, 524, 124))
+        raw += im.tobytes()
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "640x360", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "4",
+                    "-pix_fmt", "yuv420p", str(folder / "c.mp4")], input=bytes(raw), check=True)
+    return {"_dir": str(folder), "_title": ("", ""), "clip": "c.mp4", "from": "0.5", "band": "1", "label": "직접 촬영", "lines": "한 줄"}
+
+
+def _frames(p, n):
+    s, live = vertical.build("full", p)
+    try:
+        return [np.asarray(live.frame(f, n), int) for f in range(n)]
+    finally:
+        live.close()
+
+
+@ffmpeg
+def test_clip_plays_from_the_given_time_then_holds(clip):
+    fr = _frames(clip, 60)
+    mid = [f[900:1000, 200:600].mean() for f in fr]                                 # 띠 한가운데(원래 밝기)
+    assert abs(mid[0] - 60) < 6 and abs(mid[30] - 180) < 6                          # 0.5초(15번째 장)부터, 한 장에 4씩
+    assert mid[44] == mid[59]                                                       # 영상이 끝나면 마지막 화면
+    assert (fr[0][1600:1800] == fr[40][1600:1800]).all()                            # 띠 밖은 흐린 배경이라 그대로
+    assert fr[0][1600:1800].mean() < mid[0]
+
+
+@ffmpeg
+def test_clip_crop_and_mosaic_hide_the_face(clip):
+    red = lambda p: int(((_frames(p, 3)[2] - RED) ** 2).sum(-1).min())
+    assert red(clip) < 900                                                          # 가리기 전에는 보인다
+    assert red({**clip, "crop": "0,0,480,360"}) > 9000
+    assert red({**clip, "mosaic": "80%,18%,20%,30%"}) > 2500
+
+
+@ffmpeg
+def test_clip_shorter_than_the_scene_is_reported(folder, clip):
+    big = '::: big at=0 value="2억 3,950만원" label="최고가" cues=1.0'
+    p = folder / "shorts.md"
+    msgs = lambda q: [i["msg"] for i in shorts.check(shorts.prepare(folder)[0])]
+    p.write_text(PLAN.replace(big, '::: full at=0 clip=c.mp4 label="직접 촬영"'), encoding="utf-8")
+    assert any("모자라" in m for m in msgs(p)) and not any("출처" in m for m in msgs(p))
+    p.write_text(PLAN.replace(big, '::: full at=0 clip=c.mp4 label="매장"'), encoding="utf-8")
+    assert any("출처" in m for m in msgs(p))
 
 
 # ───────────────────────── 아주 짧은 한 편 ─────────────────────────

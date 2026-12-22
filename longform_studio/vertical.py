@@ -216,8 +216,8 @@ class Tile:
 
     def close(self) -> None:
         if self._pipe is not None:
+            self._pipe.kill()                  # 먼저 끝내고 닫는다(거꾸로 하면 ffmpeg가 쓰다 만 오류를 찍는다)
             self._pipe.stdout.close()
-            self._pipe.kill()
             self._pipe.wait()
             self._pipe = None
 
@@ -380,11 +380,9 @@ def hook(p: dict) -> tuple[Slide, Live]:
 
 
 def full(p: dict) -> tuple[Slide, Live]:
-    """사진·영상이 화면을 꽉 채운다(원래 밝기). lines="줄1|*강조* 줄2" 는 cues 때 하나씩, label은 왼쪽 위 이름표."""
+    """사진·영상이 화면을 꽉 채운다(원래 밝기). lines="줄1|*강조* 줄2" 는 cues 때 하나씩, label은 위 이름표.
+    band=1 이면 가로 영상을 세로로 억지로 늘리지 않고, 흐린 배경 위에 선명한 띠로 놓는다."""
     s = Slide(None, size=(W, H))
-    live = Live(Image.new("RGB", (W, H), "black"))
-    live.tiles = [tile(p, (0, 0, W, H), "photo", zoom=0.06)]
-    live.top = shade(top=0.55, y0=640, bottom=0.45, y1=1240)
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     paste_logo(ov, p["_dir"], p.get("_logo"))
     if p.get("credit"):
@@ -400,6 +398,15 @@ def full(p: dict) -> tuple[Slide, Live]:
         t = rich(r, "title", px, "white", hi=spec()["hook"]["yellow"], outline=10, shadow=(4, 7, 7, 150))
         put(s, t, cx=540, top=y, fx="compress", step=k)
         y += t.h + 26
+    if p.get("band"):
+        y1 = spec()["credit"]["cy"] + 26                    # 첫 장면의 사진 띠와 같은 자리에서 끝난다(바로 아래가 자막)
+        y0 = max(y1 - W * 3 // 4, y - 6)                    # 4:3. 글이 길면 띠가 낮아진다
+        live = Live(backdrop(still_of(p), float(p.get("dim", 0.42))))
+        live.tiles = [tile(p, (0, y0, W, y1 - y0), "photo", mask=edge_mask(W, y1 - y0, 36, 36))]
+    else:
+        live = Live(Image.new("RGB", (W, H), "black"))
+        live.tiles = [tile(p, (0, 0, W, H), "photo", zoom=0.06)]
+        live.top = shade(top=0.55, y0=640, bottom=0.45, y1=1240)
     return s, live
 
 

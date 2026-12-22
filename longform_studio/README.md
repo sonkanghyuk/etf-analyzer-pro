@@ -163,7 +163,7 @@ pin: 고정 댓글
 | 화면 | 쓰임 | 값 |
 |---|---|---|
 | `hook` | 첫 장면(큰 글 + 사진) | `photo [photo2 side=1 mid=VS] top main label tags credit` |
-| `full` · `pic` | 꽉 찬 사진·영상 / 종이 위 사진 카드 | `photo` 또는 `clip from` · `label lines` / `label cap tags ring` |
+| `full` · `pic` | 꽉 찬 사진·영상 / 종이 위 사진 카드 | `photo` 또는 `clip from` · `label lines band=1` / `label cap tags ring` |
 | `rank` | 막대로 줄 세우기(모르는 값은 `?`) | `data show head stamp note` |
 | `same` | 값은 다른데 내용은 같은 표 | `heads subs rows` |
 | `vs` · `score` | 한 판 대결 / 여러 판 점수표 | `topic icon a b sub_a sub_b win` / `a b rounds upto done` |
@@ -173,6 +173,9 @@ pin: 고정 댓글
 | `ask` | 마지막 질문(댓글 유도) | `q a b` |
 
 사진 값: `crop="x,y,너비,높이"`, `focus="0~1,0~1"`(남길 중심), **`mosaic="x,y,너비,높이; …"`(얼굴·번호판 가리기, 원본 사진 좌표)**. 두 번째 사진은 `crop2`처럼 2를 붙인다. 직접 찍은 사진이 아니면 `credit`이 꼭 있어야 한다.
+
+직접 찍은 영상: `clip=media/a.mp4 from=17.4 crop="x,y,너비,높이"`. 소리는 넣지 않고 밝기도 그대로 둔다. 가로 영상은 `full … band=1`로 넣는다(세로로 억지로 늘리지 않고 흐린 배경 위에 선명한 띠로 놓는다. `crop`을 4:3으로 자르면 꼭 맞는다).
+영상의 `mosaic`은 움직이는 화면에 붙박이로 놓이므로 **화면에 보이는 조각의 %**(`"80%,18%,20%,30%"`)로 적는다. 얼굴이 움직이면 모자이크보다 `crop`이나 다른 구간이 안전하다. 장면보다 짧은 영상은 검사에서 알려 준다.
 
 ## 품질 검사
 

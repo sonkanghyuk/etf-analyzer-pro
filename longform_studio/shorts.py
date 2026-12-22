@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 import shutil
@@ -417,6 +418,11 @@ def check(job: Job) -> list[dict]:
         first = (sc["frames"] or [0])[0] / FPS
         if first > S["max_empty_s"] and sc["kind"] not in ("hook", "full", "pic", "ask", "big"):
             out.append({"level": "warn", "at": mm(sc["f0"] / FPS), "msg": f"{sc['kind']} 화면에 {first:.1f}초 동안 내용이 없음({sc['line']}행)"})
+        for n in ("", "2"):
+            if p.get("clip" + n):                                  # 영상이 장면보다 짧으면 끝에서 화면이 멈춘다
+                left = media.probe(job.folder / p["clip" + n])["duration"] - float(p.get("from" + n, 0)) - sc["n"] / FPS
+                if left < 0:
+                    out.append({"level": "warn", "at": mm(sc["f0"] / FPS), "msg": f"영상이 {-left:.1f}초 모자라 마지막 화면이 멈춤({sc['line']}행)"})
         if any(p.get(k) for k in vertical.PHOTO_KEYS) and not p.get("credit") and "직접 촬영" not in p.get("label", ""):
             out.append({"level": "error", "at": mm(sc["f0"] / FPS), "msg": f"사진에 출처(credit=)가 없음({sc['line']}행)"})
     return out
@@ -569,6 +575,11 @@ def credits(job: Job) -> str:
     return " / ".join(out) or "직접 촬영·직접 제작"
 
 
+def _check(folder: str, no: int) -> list[dict]:
+    """편 하나를 별도 프로세스에서 검사한다."""
+    return check(prepare(Path(folder), [no])[0])
+
+
 def _one(folder: str, no: int, preview: bool) -> tuple[int, str, list[dict]]:
     """편 하나를 별도 프로세스에서 만든다."""
     jobs = prepare(Path(folder), [no])
@@ -592,8 +603,9 @@ def main(a) -> None:
     out = folder / "out"
     out.mkdir(exist_ok=True)
     bad = 0
-    for j in jobs:
-        iss = check(j)
+    with ProcessPoolExecutor(min(len(jobs), a.jobs or os.cpu_count() or 2)) as ex:
+        found = list(ex.map(_check, [str(folder)] * len(jobs), [j.short.no for j in jobs]))
+    for j, iss in zip(jobs, found):
         bad += sum(i["level"] == "error" for i in iss)
         print(f"{j.short.no}. {j.short.title[0]} / {j.short.title[1]} — {j.total / FPS:.1f}초, 장면 {len(j.scenes)}, 자막 {len(j.cues)}, "
               f"{'목소리 있음' if j.voiced else '소리 없음(원본 소리 파일이 아직 없음)'}")

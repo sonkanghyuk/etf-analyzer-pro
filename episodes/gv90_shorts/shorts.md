@@ -71,7 +71,7 @@ pin: 같은 돈이면 GV90 1대, ES9 거의 2대. 어느 쪽인가요?
 ::: vs at=414.3 topic="가장 싼 GV90이라면?" a="GV90 7인승:1억 3,950만" b="니오 ES9:1억 2,670만" win="=" mark="차이 1,280만원" cues=415.3,417.7,420.5
 ::: big at=422.25 icon=chart label="GV90이 이만큼 비싸다" value="1.1~1.9배" cues=422.6
 ::: pic at=426.6 photo=media/gv90_front_wide.jpg label="GV90 네오룬" cap="이 가격에 판다는 *자신감*" cues=428.4 credit="Damian B Oh, CC BY-SA 4.0"
-::: say at=433.15 icon=scale lines="중국 가격, 한국 가격|*단순 비교*는 안 되지만" cues=433.3,435.8 note="세금과 판매 조건이 서로 다름"
+::: full at=433.15 band=1 clip=media/sh_h5.mp4 from=0.3 crop="0,0,960,720" label="상하이 매장 상제 H5 · 직접 촬영" lines="중국 가격, 한국 가격|*단순 비교*는 안 되지만" cues=433.3,435.8
 ::: ask at=382.68 q="같은 돈이라면?" a="GV90/1대" b="ES9/거의 2대" cues=383.6,385.6
 
 # 2억 4천 vs 1억 2천 | 9판 붙여 봤다
@@ -99,7 +99,8 @@ pin: 6 대 3이면 어느 차를 고르시겠습니까? 이유도 같이 적어 
 ::: score at=830.42 a="GV90" b="ES9" done=8 rounds="가격/2억 3,950만/1억 2,670만:b|모터/490kW/520kW:b|배터리/123.5kWh/102kWh:a|충전/22분/3분 교환:b|스피커/25개/47개:b|길이/5,285mm/5,365mm:b|AI 칩/성능 미공개/자체 칩:b|문/코치도어/전동 도어:a|한국 정비/전국망/미진출:a" cues=832.0
 ::: big at=834.4 icon=trophy label="9판 결과 (GV90 : ES9)" value="3 : 6" cues=834.6
 ::: say at=836.2 icon=question lines="2억 GV90이|*파는 건 뭘까?*" cues=836.3,837.4
-::: cards at=839.0 head="성능은 어떨까?" items="battery:배터리|bolt:충전|gear:모터|road:주행 보조" stamp="비슷하거나 뒤처진다" cues=839.6,840.6,841.5,842.3,844.0
+::: cards at=839.0 head="성능은 어떨까?" items="battery:배터리|bolt:충전|gear:모터|road:주행 보조" cues=839.6,840.6,841.5,842.0
+::: full at=842.9 band=1 clip=media/sh_m8.mp4 from=22.0 crop="255,200,692,519" label="화웨이 계열 아이토 M8 · 직접 촬영" lines="중국차와 비교하면|*비슷하거나 뒤처진다*" cues=843.0,843.9
 ::: cards at=846.3 head="대신 GV90이 앞서는 것" items="door:코치도어|sofa:4인승 라운지|medal:제네시스 브랜드|mechanic:한국 정비망" stamp="이게 2억의 이유" cues=847.9,849.2,853.6,856.3,860.4
 ::: pic at=864.1 photo=media/gv90_black.jpg label="GV90 네오룬" cap="니네 *2억짜리* 있어?" cues=865.4 credit="Damian B Oh, CC BY-SA 4.0"
 ::: ask at=867.88 q="3 대 6,/그래도 GV90?" a="GV90" b="ES9" cues=868.4,869.6
@@ -121,7 +122,8 @@ pin: 문과 좌석에 2억, 값어치를 한다고 보시나요?
 ::: hook at=634.71 photo=media/gv90_seats.jpg photo2=media/es9_interior.jpg crop2="50,20,883,560" focus2="0.4,0.12" mosaic2="750,45,170,110" mid="VS" top="스피커 25개 vs 47개" main="GV90의 진짜 자랑은?" \
     label="GV90 네오룬|니오 ES9" tags="25개|47개" cues=635.7,636.9 credit="Damian B Oh, CC BY-SA 4.0 / JustAnotherCarDesigner, CC0"
 ::: vs at=641.3 topic="스피커" icon=speaker a="GV90 네오룬:25개" b="니오 ES9:47개" sub_a="뱅앤올룹슨" sub_b="라이라" win=b cues=641.4,641.9,643.9
-::: vs at=644.71 topic="마사지" icon=seat a="GV90:공기주머니/+ 진동" b="니오 ES9:시트 22곳/+ 발 20곳" win="=" mark="둘 다 있다" cues=646.2,648.0,651.8
+::: vs at=644.71 topic="마사지" icon=seat a="GV90:공기주머니/+ 진동" b="니오 ES9:시트 22곳/+ 발 20곳" cues=646.2,648.0
+::: full at=651.0 band=1 clip=media/sh_s9t_seat.mp4 from=10.2 crop="250,40,906,680" label="스텔라토 S9T 마사지 화면 · 직접 촬영" lines="마사지는|*둘 다 있다*" cues=651.1,651.8
 ::: vs at=653.53 topic="서스펜션" icon=car-front a="GV90:멀티 챔버/에어" b="니오 ES9:유압식/완전 능동형" cues=654.6,657.0
 ::: pic at=616.87 photo=media/gv90_black.jpg label="GV90 네오룬" cap="그런데 GV90의 자랑은" cues=618.5 credit="Damian B Oh, CC BY-SA 4.0"
 ::: cards at=621.8 items="door:코치도어/마주 보고 열리는 문|rotate:돌아가는 앞좌석/180도 회전!" cues=622.7,626.7
@@ -145,9 +147,11 @@ pin: 2억 넘는 차에 도심 주행 보조, 꼭 있어야 할까요?
 ::: pic at=572.29 photo=media/aito_m8.jpg crop="1620,60,1010,718" mosaic="2230,70,100,190" label="아이토 M8 · 직접 촬영" cap="지붕 위 이것이 *라이다*" ring="37,20,29,24" cues=572.5
 ::: rank at=1022.28 head="라이다 몇 개?" data="GV90:?!|니오 ES9:3|아이토 M9:6|지커 9X 하이퍼:5" show="공식 사양에 없음|3개|6개|5개" cues=1022.4,1023.3,1026.2,1029.4 note="각 사 공식 사양 기준"
 ::: cards at=548.6 head="주행 보조 이름표" items="road:GV90 HDA2/고속도로 위주|car-front:니오 NOP+/도심까지|computer:니오 자체 칩/직접 개발|brain:화웨이 ADS/아이토에 들어감" cues=550.9,554.9,557.9,561.8
-::: full at=564.0 photo=media/aito_m8.jpg crop="1440,170,1100,1955" mosaic="2230,70,100,190" label="화웨이 계열 아이토 M8 · 직접 촬영" lines="중국에서 손꼽히는|*화웨이 주행 보조*" cues=565.6,568.0
+::: full at=564.0 band=1 clip=media/sh_m8.mp4 from=17.4 crop="195,165,740,555" label="화웨이 계열 아이토 M8 · 직접 촬영" lines="화웨이 주행 보조는|*중국에서 손꼽힌다*" cues=564.1,566.5
+::: full at=568.5 band=1 clip=media/sh_s9t_menu.mp4 from=45.9 crop="150,70,853,640" label="화웨이 계열 스텔라토 S9T · 직접 촬영" lines="차 안에 있는|*주행 보조 메뉴*" cues=568.6,569.6
 ::: cards at=916.25 head="GV90 공식 사양에서" items="traffic:도심 경로 주행 보조/안 보임!|ban:레벨 3 자율주행/안 됨!" cues=916.8,919.2
 ::: full at=1115.8 photo=media/nio_interior.jpg crop="1500,0,1267,2252" mosaic="2480,450,180,180" label="니오 매장 · 직접 촬영" lines="GV90 HDA2 vs|*중국 도심 주행 보조*" cues=1115.9,1117.4
+::: full at=1119.6 band=1 clip=media/sh_m8.mp4 from=141.5 crop="60,80,853,640" label="화웨이 계열 아이토 M8 · 직접 촬영" lines="화웨이와 니오에는|*도심 주행 보조* 있음" cues=1119.7,1121.8
 ::: check at=1122.78 cols="GV90|니오/화웨이" rows="차간거리 유지:o,o|차선 가운데 유지:o,o|고속도로 차선 변경:o,o|도심 신호등 통과:x,o|도심 교차로 회전:x,o|목적지까지 도심 주행:x,o|자동주차:o,o" \
     cues=1123.0,1127.4,1129.4,1132.0,1136.4,1138.9,1141.7 note="없음 = 공식 사양에 없음 (운전자가 봐야 하는 레벨 2 기준)"
 ::: pic at=1143.64 photo=media/es9_wide.jpg focus="0,0.5" photo2=media/m9_wide.jpg crop2="140,0,1480,525" mosaic2="185,0,380,122" focus2="0,0.5" label="니오 ES9|화웨이 아이토 M9" cap="*둘 다 된다*" cues=1145.4 credit="JustAnotherCarDesigner, CC0"
@@ -194,7 +198,8 @@ pin: 성능 숫자를 공개하지 않는 이유, 뭐라고 보시나요?
 ::: big at=1007.34 icon=brain label="AI 칩의 계산 속도" value="TOPS" sub="1 = 1초에 1조 번 계산" cues=1008.2,1009.0
 ::: rank at=1064.6 head="AI 칩 계산 속도 (TOPS)" data="엔비디아 오린X 1개:254|지커 9X 기본:700|지커 9X 하이퍼:1400|니오 칩 1개:1000|니오 칩 2개:2000|GV90:?!" show="254|700|1,400|1,000|2,000+|미공개" \
     cues=1067.0,1071.4,1076.0,1080.4,1082.2,1086.0 note="니오는 회사 발표 기준"
-::: say at=1089.15 icon=scale lines="숫자 크다고|운전을 잘하는 건 *아니지만*|계산이 빠르면 실수가 준다" cues=1090.7,1092.0,1094.3
+::: say at=1089.15 icon=scale lines="숫자 크다고|운전을 잘하는 건 *아니지만*" cues=1090.1,1091.4
+::: full at=1092.8 band=1 clip=media/sh_s9t_menu.mp4 from=44.9 crop="150,70,853,640" label="스텔라토 S9T 주행 보조 메뉴 · 직접 촬영" lines="계산이 빠르면|*실수가 준다*" cues=1093.3,1094.3
 ::: full at=1098.9 photo=media/nio_interior.jpg crop="1500,0,1267,2252" mosaic="2480,450,180,180" label="니오 매장 · 직접 촬영" lines="니오는 칩부터|*교환소까지* 직접" cues=1100.1,1101.1
 ::: cards at=1103.1 head="니오가 직접 만드는 것" items="computer:반도체|gear:운영체제|brain:AI 모델|satellite:센서|cloud:데이터 인프라" cues=1103.2,1104.1,1105.0,1105.8,1106.4
 ::: ask at=1109.2 q="제네시스도/다 할 수 있을까?" a="할 수 있다" b="어렵다" cues=1110.8,1113.0
@@ -219,7 +224,8 @@ pin: 기술을 사 온다 vs 직접 개발한다. 현대차는 어느 쪽이 맞
 ::: hook at=1214.65 photo=media/gv90_seats.jpg top="2억 GV90은" main="'영포티'/럭셔리?" label="GV90 시트·소재" \
     tags="최고가/2억 3,950만원|그런데/자율주행은?" cues=1216.0,1218.9 credit="Damian B Oh, CC BY-SA 4.0"
 ::: cards at=1221.2 head="GV90이 가진 것" items="gem:고급 가죽|door:코치도어|seat:마사지 시트|speaker:고급 오디오|medal:정숙성·브랜드" stamp="아재들이 좋아할 가치" cues=1221.4,1222.6,1223.4,1224.6,1225.8,1228.0
-::: cards at=1230.76 head="앞으로 필요한 것" items="computer:AI 반도체|gear:자체 차량 OS|brain:엔드투엔드 AI|traffic:도심 주행 보조|cloud:OTA·데이터" stamp="라이다는 공식 사양에 없음" cues=1233.0,1234.6,1236.5,1239.0,1241.2,1245.3
+::: full at=1230.76 band=1 clip=media/sh_m8.mp4 from=141.5 crop="60,80,853,640" label="요즘 중국차 화면 · 아이토 M8 · 직접 촬영" lines="중요한 건|*미래 가치*" cues=1230.8,1231.4
+::: cards at=1232.6 head="앞으로 필요한 것" items="computer:AI 반도체|gear:자체 차량 OS|brain:엔드투엔드 AI|traffic:도심 주행 보조|cloud:OTA·데이터" stamp="라이다는 공식 사양에 없음" cues=1233.0,1234.6,1236.5,1239.0,1241.2,1245.3
 ::: say at=1248.0 icon=think lines="미래 경쟁력,|*2억 값을 할까?*" cues=1248.8,1251.2
 ::: pic at=1156.7 photo=media/hq.jpg focus="0.93,0.5" label="현대차그룹 양재 사옥" cap="먼저 *엔비디아*|자체 AI는 *2029년*" cues=1159.6,1161.6 credit="HappyMidnight, CC BY-SA 3.0"
 ::: road at=1164.0 head="현대차그룹 자율주행 시간표" upto=2 items="2026년 11월/HDA2 (고속도로 위주)|2028년 상반기/엔비디아 기반 L2+|2028년 하반기/도심으로 확대 L2++|2029년 하반기/자체 AI 아트리아 L2++!" cues=1164.3,1167.4
@@ -251,5 +257,5 @@ title: 2억 4천 GV90에 없는 것 3가지
 ::: check at=reel1@13.5 cols="GV90|니오/화웨이" rows="차간거리 유지:o,o|차선 가운데 유지:o,o|고속도로 차선 변경:o,o|도심 신호등 통과:x,o|도심 교차로 회전:x,o|목적지까지 도심 주행:x,o|자동주차:o,o" \
     cues=reel1@14.0,reel1@17.0,reel1@18.6,reel1@20.6,reel1@24.67,reel1@26.53,reel1@28.33 note="없음 = 공식 사양에 없음 (운전자가 봐야 하는 레벨 2 기준)"
 ::: full at=reel1@29.8 photo=media/nio_interior.jpg crop="1500,0,1267,2252" mosaic="2480,450,180,180" label="니오 매장 · 직접 촬영" lines="니오는 *된다*" cues=reel1@30.2
-::: full at=reel1@31.0 photo=media/aito_m8.jpg crop="1440,170,1100,1955" mosaic="2230,70,100,190" label="화웨이 계열 아이토 M8 · 직접 촬영" lines="화웨이도 *된다*" cues=reel1@31.1
+::: full at=reel1@31.0 band=1 clip=media/sh_s9t_menu.mp4 from=48.1 crop="150,70,853,640" label="화웨이 계열 스텔라토 S9T · 직접 촬영" lines="화웨이도 *된다*" cues=reel1@31.1
 ::: ask at=reel1@32.4 q="2억 4천,/여러분이라면?" a="산다" b="안 산다" cues=reel1@34.2,reel1@36.6
