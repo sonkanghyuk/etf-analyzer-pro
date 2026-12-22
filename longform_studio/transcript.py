@@ -32,7 +32,7 @@ def from_whisper(media: Path, model: str = "large-v3", prompt: str | None = None
 
 
 def from_subtitle_file(path: Path) -> list[dict]:
-    """세그먼트 자막(SRT/VTT)을 어절 단위로 나눠 글자 수 비례로 시간 배분."""
+    """세그먼트 자막(SRT/VTT)을 어절 단위로 나눠 글자 수 비례로 시간 배분. 문장은 마침표나 말끝(FINAL)으로 다시 나눈다."""
     text = path.read_text(encoding="utf-8-sig", errors="replace").replace("\r", "")
     words = []
     for block in re.split(r"\n\s*\n", text):
@@ -51,8 +51,11 @@ def from_subtitle_file(path: Path) -> list[dict]:
             d = (e - s) * len(tok) / total
             words.append({"s": round(t, 3), "e": round(t + d, 3), "w": tok})
             t += d
-        words[-1]["w"] = words[-1]["w"] if re.search(r"[.?!]$", words[-1]["w"]) else words[-1]["w"] + "."
     return words
+
+
+# 받아쓰기에 마침표가 없어도 말끝으로 문장을 나눈다
+FINAL = re.compile(r"(니다|습니까|데요|네요|거든요|까요|세요|어요|아요|해요|예요|에요|[가-힣]죠)$")
 
 
 def sentences(words: list[dict], gap: float = 0.9) -> list[list[dict]]:
@@ -62,11 +65,30 @@ def sentences(words: list[dict], gap: float = 0.9) -> list[list[dict]]:
             out.append(cur)
             cur = []
         cur.append(w)
-        if re.search(r"[.?!]$", w["w"]):
+        if re.search(r"[.?!]$", w["w"]) or FINAL.search(w["w"]):
             out.append(cur)
             cur = []
     if cur:
         out.append(cur)
+    return out
+
+
+def retakes(words: list[dict]) -> list[dict]:
+    """다시 말한 듯한 구간(앞 문장과 시작이 거의 같은 문장, 같은 말을 두 번 한 곳). 앞쪽을 지우면 된다."""
+    import difflib
+    key = lambda s: re.sub(r"[^가-힣A-Za-z0-9]", "", " ".join(w["w"] for w in s))
+    S, out = sentences(words), []
+    for i, a in enumerate(S):
+        for b in S[i + 1:i + 3]:
+            ka, kb = key(a), key(b)
+            m = min(len(ka), len(kb), 14)
+            same = next((q for q, (x, y) in enumerate(zip(ka, kb)) if x != y), min(len(ka), len(kb)))      # 앞에서부터 같은 글자 수
+            if m >= 5 and b[0]["s"] - a[0]["s"] < 25 and (same >= max(5, 0.6 * m) or difflib.SequenceMatcher(None, ka[:m], kb[:m]).ratio() >= 0.8):
+                out.append({"s": a[0]["s"], "e": b[0]["s"], "drop": " ".join(w["w"] for w in a), "keep": " ".join(w["w"] for w in b)})
+                break
+        for u, v, x, y in zip(a, a[1:], a[2:], a[3:]):     # 문장 안에서 두 낱말을 되풀이
+            if len(u["w"] + v["w"]) >= 5 and (u["w"], v["w"]) == (x["w"], y["w"]):
+                out.append({"s": u["s"], "e": x["s"], "drop": f"{u['w']} {v['w']}", "keep": " ".join(w["w"] for w in a)})
     return out
 
 

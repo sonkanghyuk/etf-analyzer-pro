@@ -92,7 +92,7 @@ streamlit run app.py
 
 ## 롱폼 편집 가이드 · 자동화 설계 (존버나드TV)
 
-- [`docs/supetv_editing_bible.md`](docs/supetv_editing_bible.md) — 레퍼런스 4편에서 측정한 화면·자막·색·편집 호흡·대본 구조 규격
+- [`docs/supetv_editing_bible.md`](docs/supetv_editing_bible.md) — 수페TV 스타일 바이블 v2: 레퍼런스 8편에서 측정한 화면·글꼴·색·자막·움직임·컷·소리·대본 구조 규격
 - [`docs/ed_dark_minimal_bible.md`](docs/ed_dark_minimal_bible.md) — 미니멀 다크 토킹헤드(애드 ED) 바이블 실측 보정판, 큐시트 예시: [`docs/cuesheet_example_ed_enjoy.md`](docs/cuesheet_example_ed_enjoy.md)
 - [`docs/video_pipeline_plan.md`](docs/video_pipeline_plan.md) — 대본과 데이터로 슬라이드·자막·영상을 뽑는 파이프라인 설계 초안
 - 분석 도구: [`tools/reference_analysis/`](tools/reference_analysis/README.md)

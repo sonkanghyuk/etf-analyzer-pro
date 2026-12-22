@@ -1,5 +1,6 @@
 # 존버나드TV 롱폼 편집기 (ffmpeg 별도 설치 필요)
-pillow>=10
+pillow>=11             # 획 두께를 소수로 받는 버전
+fonttools>=4.50        # 자막 글꼴 크기 환산
 numpy>=1.26
 pyyaml>=6
 matplotlib>=3.8

@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 
 from . import media, templates
 from .brand import brand, font
+from .plan import is_insert
 
 SPLIT_NUM = re.compile(r"\d[\d,.]*$")
 
@@ -33,27 +34,41 @@ def check_cues(cues: list[dict]) -> list[dict]:
     return out
 
 
-def check_pace(scenes: list[dict], duration: float) -> list[dict]:
+EMPTY = 2.5     # 제목만 떠 있어도 되는 시간(초)
+
+
+def steps(scene: dict, ep: Path | None) -> int:
+    """차례로 나오는 항목 수(파일이 없어 만들 수 없으면 아주 큰 수로 본다)."""
+    try:
+        return templates.get(scene["kind"]).n_items({**scene["params"], "_dir": ep or Path(".")})
+    except Exception:
+        return 10 ** 6
+
+
+def check_pace(scenes: list[dict], duration: float, ep: Path | None = None) -> list[dict]:
     mx = brand()["pace"]["max_static_s"]
     out = []
     ends = [s["at"] for s in scenes[1:]] + [duration]
     for s, end in zip(scenes, ends):
-        if s["kind"] in templates.MEDIA_KINDS:
+        if s["kind"] in templates.MEDIA_KINDS or is_insert(s):
             continue
         edges = [s["at"]] + [c for c in s["cues"] if s["at"] < c < end] + [end]
         for a, b in zip(edges, edges[1:]):
             if b - a > mx:
                 out.append({"level": "warn", "at": f"{int(a // 60):02d}:{a % 60:04.1f}",
                             "msg": f"{s['kind']} 화면이 {b - a:.0f}초 동안 그대로(기준 {mx}초) — cues 추가 권장 (plan.md {s['line']}행)"})
+        first = min((c for c in s["cues"] if s["at"] <= c < end), default=s["at"])
+        if first - s["at"] > EMPTY and len(s["cues"]) >= steps(s, ep):
+            out.append({"level": "warn", "at": f"{int(s['at'] // 60):02d}:{s['at'] % 60:04.1f}",
+                        "msg": f"{s['kind']} 화면이 {first - s['at']:.1f}초 동안 제목만 보임 — 장면을 늦추거나 첫 cues를 당기기 (plan.md {s['line']}행)"})
     for s in scenes:
-        if s["kind"] in ("hbar", "T12", "vbar", "T13", "chart", "T06", "rings", "T01", "equation", "T07") and \
-                not templates.get(s["kind"]).credit(s["params"]):
+        if s["kind"] not in templates.MEDIA_KINDS and templates.get(s["kind"]).data and not s["params"].get("credit"):
             out.append({"level": "warn", "at": f"{int(s['at'] // 60):02d}:{s['at'] % 60:04.1f}",
                         "msg": f"데이터 화면에 출처(credit=) 없음 (plan.md {s['line']}행)"})
     return out
 
 
-def check_output(final: Path, loudness: bool = True) -> list[dict]:
+def check_output(final: Path, loudness: bool = True, want: float | None = None) -> list[dict]:
     info = media.probe(final)
     out = []
     r = media.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate",
@@ -61,6 +76,8 @@ def check_output(final: Path, loudness: bool = True) -> list[dict]:
     v = json.loads(r.stdout)["streams"][0]
     if (v["width"], v["height"], v["r_frame_rate"]) != (1920, 1080, "30/1"):
         out.append({"level": "error", "at": "-", "msg": f"출력 규격 {v['width']}x{v['height']} {v['r_frame_rate']}"})
+    if want is not None and abs(info["duration"] - want) > 0.2:
+        out.append({"level": "error", "at": "-", "msg": f"길이 {info['duration']:.1f}초 (계획 {want:.1f}초)"})
     if loudness:
         e = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(final), "-af", "ebur128", "-f", "null", "-"],
                            capture_output=True, text=True, encoding="utf-8", errors="replace").stderr

@@ -5,7 +5,8 @@
 >
 > **구현 현황:** 녹화·녹음 파일을 편집하는 모드는 [`longform_studio/`](../longform_studio/README.md)에 구현돼 있다.
 > - 기능: 무음 줄이기 → 받아쓰기 → `plan.md` 장면 → 렌더 → 품질 검사
-> - 템플릿 11종: video, broll, paper, rings, equation, vbar, hbar, chart, hub, bullets, image, bignum, quote
+> - 화면 28종과 파워포인트식 움직임: 목록은 [`longform_studio/README.md`](../longform_studio/README.md), 견본은 [`assets/template_gallery_1.jpg`](assets/template_gallery_1.jpg)
+> - 이 문서의 글꼴·색·크기 수치는 v1 기준이다. 최신 값은 바이블 v2와 `longform_studio/brand.yaml`을 따른다
 >
 > 아래 §4의 대본 우선 모드(녹음 전 대본에 `@cue`를 다는 방식)와 시황 데이터 자동 채움(§6-1 `source=auto`)은 아직 구현하지 않았다.
 

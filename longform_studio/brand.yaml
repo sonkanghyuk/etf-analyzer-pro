@@ -1,46 +1,70 @@
-# docs/supetv_editing_bible.md 의 수치를 옮긴 디자인 토큰. 템플릿 코드는 숫자 대신 이 값을 쓴다.
+# docs/supetv_editing_bible.md(v2, 2026년 12월 실측)의 수치를 옮긴 디자인 토큰. 템플릿 코드는 숫자 대신 이 값을 쓴다.
 canvas: {width: 1920, height: 1080, fps: 30}
-color_convention: us            # us: 상승 초록/하락 빨강 · kr: 상승 빨강/하락 파랑 (alert_red 강조 규칙은 동일)
+color_convention: us            # us: 상승 초록/하락 빨강 · kr: 상승 빨강/하락 파랑
 colors:
   paper: "#EAEAEA"
-  ink: "#1D1D1D"
-  navy: "#15314A"
-  alert_red: "#DC0A0F"
-  label_gray: "#A9A8A8"
-  steel: "#4E7A9E"
-  up: "#3F9A5F"
-  down: "#881722"
-  up_kr: "#DC0A0F"
+  ink: "#000000"
+  navy: "#0C304A"               # 기본 막대·선
+  red: "#E20001"                # 강조(화면당 1~2개)
+  gray: "#555754"               # 보조 막대·회색 상자
+  caption: "#777777"            # 회색 설명 글자
+  box: "#D3D4D1"                # 회색 배지·기호 안쪽
+  up: "#08B245"
+  down: "#E20001"
+  up_kr: "#E20001"
   down_kr: "#1F5FBF"
-  buy: "#3DD27F"
-  sell: "#B50D11"
-  black_box: "#000000"
-  dark_slide: "#4A4A4A"
-  credit: "#6E6E6E"
-  axis_label: "#5A5A5A"
+  folder: "#FBCC64"
+  folder_dark: "#F6B23C"
+  # v1 이름(예전 계획서·코드 호환)
+  alert_red: "#E20001"
+  label_gray: "#555754"
+  steel: "#4E7A9E"
+  credit: "#000000"
 layout:
   logo: [1646, 32, 1898, 152]
-  title: {cx: 960, cy: 108, px: 88}
+  title: {cx: 960, cy: 108, px: 88, max_w: 1300}
   content: [96, 180, 1824, 920]
-  baseline: 775
-  subtitle_bar: {x0: 280, y0: 950, x1: 1638, y1: 1034, radius: 10, opacity: 0.71}
-  credit: {right: 1900, y: 1050, px: 18}
-fonts:                          # 앞에서부터 찾은 첫 파일을 쓴다 (longform_studio/fonts, johnber_shorts_studio/fonts, OS 폰트 폴더)
-  subtitle: {files: [NanumSquareB.ttf], px: 56, ass_name: NanumSquare, ass_size: 62}
-  title: {files: [GmarketSansTTFBold.ttf, GmarketSansBold.ttf, GmarketSansBold.otf, NanumSquareEB.ttf, NanumSquareB.ttf]}
-  number: {files: [GmarketSansTTFBold.ttf, GmarketSansBold.ttf, GmarketSansBold.otf, NanumSquareB.ttf]}
-  bold: {files: [NanumSquareB.ttf, NanumGothicBold.ttf]}
-  regular: {files: [NanumSquareR.ttf, NanumGothic.ttf]}
+  axis: {x0: 255, x1: 1665, y: 770, thick: 9}          # 막대·꺾은선 바닥선
+  bar_max_h: 442
+  subtitle_bar: {x0: 279, y0: 950, x1: 1640, y1: 1035, radius: 11, opacity: 0.70, raise: 120}   # raise: 하단 배너가 있을 때 위로
+  lower_banner: [98, 924, 1798, 1080]
+  credit: {right: 1904, cy: 1060, px: 24}
+fonts:                          # 앞에서부터 찾은 첫 파일을 쓴다. embolden = 획 두께 보정(글자 크기 대비)
+  title:
+    files: [sbaggrob-normal.woff, SBAggroB.ttf, SBAggroB.otf, "SB 어그로 B.ttf", "SB 어그로OTF B.otf", GmarketSansTTFBold.ttf, NanumSquareEB.ttf, NanumSquareB.ttf]
+  number:
+    files: [sbaggrob-normal.woff, SBAggroB.ttf, SBAggroB.otf, "SB 어그로 B.ttf", "SB 어그로OTF B.otf", GmarketSansTTFBold.ttf, NanumSquareEB.ttf, NanumSquareB.ttf]
+  label:                        # 에스코어 드림 8 Heavy. 없으면 3 Light의 획을 두껍게 해서 같은 모양으로 그린다
+    files: [SCDream8.otf, S-CoreDream-8Heavy.otf, S-CoreDream-8Heavy.ttf, S-CoreDream-8Heavy.woff, "에스코어 드림 8 Heavy.ttf", s-coredream-3light-normal.woff, SCDream3.otf, Pretendard-ExtraBold.otf, NanumSquareB.ttf]
+    embolden: {s-coredream-3light-normal.woff: 0.045, SCDream3.otf: 0.045}
+  subtitle: {files: [Pretendard-Bold.otf, Pretendard-Bold.ttf, NanumSquareB.ttf], px: 60, outline: 6, track: -0.01}
+  credit: {files: [malgun.ttf, Pretendard-Regular.otf, NanumSquareR.ttf, NanumGothic.ttf]}
+  bold: {files: [Pretendard-Bold.otf, NanumSquareB.ttf, NanumGothicBold.ttf]}
+  regular: {files: [malgun.ttf, NanumSquareR.ttf, NanumGothic.ttf]}
 subtitle_rules:
-  max_chars: 25
+  max_chars: 25                 # 레퍼런스 상위 5% 값
+  ideal_chars: 17               # 중앙값
   min_duration: 0.8
-  hold_gap_max: 0.6
-  tail_after_gap: 0.3
+  short: 1.2                    # 이보다 짧게 스치는 줄은 되도록 만들지 않는다(레퍼런스 하위 5% 1.3초)
+  lead: 0.11                    # 말 시작보다 이만큼 먼저 바꾼다(앞말 끝 + 0.03초보다 빠르지는 않게)
+  hold_gap_max: 2.5             # 이보다 긴 쉼에서만 글자를 비운다(바는 계속 보인다)
+  tail_after_gap: 0.6
 pace:
-  max_static_s: 20
-trim:                           # 긴 무음 줄이기(레퍼런스 말 속도 분당 ~375음절에 맞춤)
+  max_static_s: 15              # 레퍼런스: 화면이 멈춰 있는 시간 중앙 6.3초, 상위 10% 14.5초
+trim:                           # 쉼 줄이기: 레퍼런스 문장 사이 쉼 0.13~0.20초
+  mode: auto                    # auto: 목소리·잡음 크기를 재서 기준을 정함 · fixed: noise_db 사용
   noise_db: -32
-  min_silence: 0.6
-  keep_silence: 0.25
+  min_silence: 0.26
+  keep_after: 0.06              # 말이 끝난 뒤 남기는 시간
+  keep_before: 0.10             # 다음 말이 시작되기 전 남기는 시간
 motion:
-  grow_frames: 15               # 막대 성장·링 채움 0.5초
+  step_gap: 10                  # cues 없이 항목이 이어질 때의 간격(프레임)
+  dissolve: 15                  # 실사→실사 겹침 0.5초
+  footage_dim: 0.50             # 실사 위 큰 글자일 때 검은 막 농도
+audio:
+  target_lufs: -14
+  compress: true                # 레퍼런스처럼 크기가 고른 목소리(LRA 3~5)
+  chime_at: 0.38                # 주의 카드에서 인트로 벨이 울리는 시각
+  sfx: false                    # 레퍼런스 본문에는 효과음이 없다. true 로 켜면 등장 모션에 맞춰 작게 넣는다
+  sfx_db: -20
+snap: 0.45                      # 장면 전환을 가장 가까운 자막 시작에 맞추는 범위(초). 0이면 끔

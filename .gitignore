@@ -8,5 +8,13 @@ episodes/**/*.wav
 episodes/**/*.mp3
 episodes/**/*.mov
 episodes/**/out/
+episodes/**/preview/
 longform_studio/fonts/*.ttf
 longform_studio/fonts/*.otf
+longform_studio/fonts/*.woff
+# Pretendard(OFL)만 저장소에 넣는다. 나머지 글꼴은 편집기가 처음 실행할 때 내려받는다
+!longform_studio/fonts/Pretendard-*.otf
+# 채널 로고·효과음·배경 사진은 PC에만 둔다
+longform_studio/assets/logo.*
+longform_studio/assets/sfx/
+longform_studio/assets/*_bg.*

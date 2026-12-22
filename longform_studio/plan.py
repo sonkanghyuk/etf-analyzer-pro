@@ -13,6 +13,7 @@
     <!-- [01:22.0] 받아쓴 문장 (참고용 주석) -->
 
 장면은 at 부터 다음 장면 at 까지 이어진다. cues = 빌드(항목 추가) 시각 목록.
+notice·sting(또는 insert=초를 적은 장면)은 그 자리에 끼워 넣는 장면이라 목소리가 잠시 멈추고 영상이 그만큼 길어진다.
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from pathlib import Path
 import yaml
 
 from . import templates
+from .brand import brand
 from .transcript import mmss, sentences
 
 
@@ -37,14 +39,41 @@ def parse_time(s: str) -> float:
     return t
 
 
+def is_insert(scene: dict) -> bool:
+    if "insert" in scene["params"]:
+        return float(scene["params"]["insert"]) > 0
+    return scene["kind"] not in templates.MEDIA_KINDS and templates.get(scene["kind"]).insert > 0
+
+
+def snap(scenes: list[dict], cues: list[dict]) -> int:
+    """장면 전환을 가장 가까운 자막 시작으로 옮긴다(레퍼런스는 전환의 90%가 자막 교체와 같은 프레임). 옮긴 수를 돌려준다."""
+    r, n = brand()["snap"], 0
+    if not r or not cues:
+        return 0
+    ts = [c["s"] for c in cues]
+    for i, s in enumerate(scenes):
+        if s["at"] <= 0.05 or s["params"].get("snap") == "0":
+            continue
+        t = min(ts, key=lambda v: abs(v - s["at"]))
+        lo = max((q["at"] for q in scenes[:i] if not is_insert(q)), default=-1) + 0.5
+        hi = min((q["at"] for q in scenes[i + 1:] if q["at"] - s["at"] > 0.2), default=1e9) - 0.5
+        if abs(t - s["at"]) <= r and lo <= t <= hi and t != s["at"]:
+            old = s["at"]
+            for q in scenes:                     # 같은 시각에 붙어 있는 끼움 장면도 함께 옮긴다
+                if abs(q["at"] - old) < 0.05:
+                    q["at"] = t
+            n += 1
+    return n
+
+
 def load(ep: Path) -> dict:
     text = (ep / "plan.md").read_text(encoding="utf-8")
     meta = {}
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if m:
         meta = yaml.safe_load(m.group(1)) or {}
-        text = text[m.end():]
-    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        text = "\n" * m.group(0).count("\n") + text[m.end():]                          # 오류 메시지의 행 번호가 파일과 같도록 줄 수는 지킨다
+    text = re.sub(r"<!--.*?-->", lambda q: "\n" * q.group(0).count("\n"), text, flags=re.S)
     scenes, chapter = [], None
     for ln_no, line in enumerate(text.splitlines(), 1):
         line = line.strip()
@@ -68,13 +97,29 @@ def load(ep: Path) -> dict:
                            "cues": [parse_time(c) for c in params.pop("cues", "").split(",") if c.strip()],
                            "params": params, "line": ln_no})
     scenes.sort(key=lambda s: s["at"])
-    if not scenes or scenes[0]["at"] > 0.05:
-        scenes.insert(0, {"kind": "video", "at": 0.0, "chapter": scenes[0]["chapter"] if scenes else None,
+    body = [s for s in scenes if not is_insert(s)]
+    if not body or body[0]["at"] > 0.05:
+        scenes.insert(sum(1 for s in scenes if is_insert(s) and s["at"] <= 0.05), {"kind": "video", "at": 0.0, "chapter": scenes[0]["chapter"] if scenes else None,
                           "cues": [], "params": {}, "line": 0})
     for a, b in zip(scenes, scenes[1:]):
-        if b["at"] - a["at"] < 0.2:
+        if b["at"] - a["at"] < 0.2 and not (is_insert(a) or is_insert(b)):
             raise ValueError(f"plan.md {b['line']}행: 장면 시각이 앞 장면({a['line']}행)과 너무 가깝습니다")
     return {"meta": meta, "scenes": scenes}
+
+
+def retime(text: str, move, gone) -> str:
+    """plan.md 글 안의 at=·cues=·[mm:ss.s] 시각을 move로 옮긴다. 지워진 구간의 참고 주석은 뺀다."""
+    out = []
+    for ln in text.split("\n"):
+        m = re.match(r"\s*<!-- \[([\d:.]+)\]", ln)
+        if m and gone(parse_time(m.group(1)) + 0.05):
+            continue
+        ln = re.sub(r"\bat=([\d:.]+)", lambda q: f"at={mmss(move(parse_time(q.group(1))))}", ln)
+        ln = re.sub(r"\bcues=([\d:.,]+)", lambda q: "cues=" + ",".join(
+            mmss(move(parse_time(c))) for c in q.group(1).split(",") if c and not gone(parse_time(c))), ln)
+        ln = re.sub(r"<!-- \[([\d:.]+)\]", lambda q: f"<!-- [{mmss(move(parse_time(q.group(1))))}]", ln)
+        out.append(ln)
+    return "\n".join(out)
 
 
 def chapters(scenes: list[dict]) -> list[tuple[float, str]]:
