@@ -68,3 +68,20 @@ audio:
   sfx: false                    # 레퍼런스 본문에는 효과음이 없다. true 로 켜면 등장 모션에 맞춰 작게 넣는다
   sfx_db: -20
 snap: 0.45                      # 장면 전환을 가장 가까운 자막 시작에 맞추는 범위(초). 0이면 끔
+shorts:                         # 세로 쇼츠(1080×1920). 수페TV에는 쇼츠가 없어서 롱폼 화면을 세로로 옮긴 값이다
+  canvas: {width: 1080, height: 1920}
+  logo: {cx: 540, cy: 124, w: 236, h: 62}
+  title: {cx: 540, y1: 232, y2: 350, px1: 88, px2: 114, max_w: 980}      # 1줄 검정, 2줄 빨강. 모든 장면에 계속 떠 있다
+  zone: [90, 450, 990, 1312]    # 그림 자리
+  safe_right: 930               # 이보다 오른쪽은 유튜브 버튼(좋아요·댓글)이 가린다 → 글자를 두지 않는다
+  credit: {cx: 540, cy: 1348, px: 26}
+  subtitle_bar: {x0: 130, y0: 1384, x1: 950, y1: 1498, radius: 14, opacity: 0.70, raise: 0}    # 1520 아래는 유튜브 제목이 덮는다
+  subtitle: {px: 64, outline: 6}
+  subtitle_rules: {max_chars: 14, ideal_chars: 10, min_duration: 0.6, short: 0.8, keep_sentences: true}
+  hook: {yellow: "#FCD721", px1: 128, px2: 156, px2_max: 196, max_w: 1000}             # 썸네일과 같은 노란 줄 + 흰 줄
+  speed: 1.1                    # 말 속도(이미 빠르게 한 원본은 계획서에서 speed: 1)
+  min_seconds: 70               # 이보다 짧으면 오류
+  aim_seconds: 75
+  max_static_s: 4.5             # 새 그림이 나오지 않고 멈춰 있어도 되는 시간
+  max_empty_s: 2.7              # 제목만 뜨고 내용이 없는 시간
+  tail: 0.5                     # 말이 끝난 뒤 남기는 시간

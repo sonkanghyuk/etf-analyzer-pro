@@ -8,6 +8,8 @@
   python -m longform_studio check  episodes/<이름>      자막·장면 규격 검사만
   python -m longform_studio render episodes/<이름> [--preview]
       → out/final.mp4, subtitles.srt, chapters.txt, qa_report.json, contact_*.jpg
+  python -m longform_studio shorts <폴더> [--still|--check|--preview] [--only 1,3]
+      → <폴더>/shorts.md 에 적은 세로 쇼츠 여러 편을 한 번에 만든다(1080×1920) → out/*.mp4, upload.txt
   python -m longform_studio gallery <폴더>              모든 화면 종류의 견본 → gallery_*.jpg
   python -m longform_studio fonts                       글꼴 내려받기(prepare·render 때 자동으로도 받는다)
 """
@@ -208,6 +210,13 @@ def cmd_render(a) -> None:
             print(f"  [{i['level']}] {i['at']} {i['msg']}")
 
 
+def cmd_shorts(a) -> None:
+    from . import shorts
+    media.need()
+    fonts.ensure()
+    shorts.main(a)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="longform_studio", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -229,6 +238,14 @@ def main(argv=None) -> None:
     t = sub.add_parser("still")
     t.add_argument("episode")
     t.set_defaults(fn=cmd_still)
+    v = sub.add_parser("shorts")
+    v.add_argument("folder", help="shorts.md 가 있는 폴더")
+    v.add_argument("--only", help="만들 편 번호(예: 1,3)")
+    v.add_argument("--check", action="store_true", help="길이·자막·출처 검사만")
+    v.add_argument("--still", action="store_true", help="장면마다 완성된 화면 한 장씩 → out/still_*.jpg")
+    v.add_argument("--preview", action="store_true", help="빠른 저화질")
+    v.add_argument("--jobs", type=int, help="동시에 만들 편 수(기본 2)")
+    v.set_defaults(fn=cmd_shorts)
     g = sub.add_parser("gallery")
     g.add_argument("folder")
     g.set_defaults(fn=cmd_gallery)

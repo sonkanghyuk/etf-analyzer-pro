@@ -15,11 +15,12 @@ JOINED = [("S&P", r"^500"), ("나스닥", r"^100"), ("다우", r"^존스"), ("�
 # 끊는 자리 점수(+ 끊기 좋음, - 붙임). 레퍼런스 자막 615문장의 끊긴 자리 통계를 말 종류별로 묶은 값
 END_SCORE = [(re.compile(p), v) for p, v in (
     (r"(니까|는데|은데|인데|텐데|던데|다면|라면|지만|면서|더니|아니라)$", 3.0),
+    (r"(고요|구요|데요|거든요|잖아요|까요|네요|세요|죠|해요|예요|에요|아요|어요|와요|워요|면요|는요|은요|니다)$", 3.0),      # 말로 풀어 하는 방송의 말끝
     (r"[했었았였됐있없갔왔났겠]고$", 2.4), (r"([았었였했됐왔갔났졌켰겠한된는있없]다|[가-힣]냐|구나)$", 2.2),      # 마침표 없는 문장 끝
     (r"(날|뒤|후)$", 1.0), (r"[!?]$", 2.0), (r"(면|때|때문에|때는)$", 2.0),
     (r"(어서|아서|라서|려서|해서|워서|와서|서)$", 1.6), (r"(만|는지|은지|라도|해도|되자|도록|더라도)$", 1.5), (r"(고|며)$", 1.2),
     (r"^(수|그|이|저|각|약|총|더|또|및|잘|못|안|꽤|곧|한|두|세|네|몇|첫|전|현)$", -2.6),
-    (r"(하는|되는|있는|없는|라는|다는|이런|그런|저런|어떤|모든|다른|새로운|무려|가장|크게|다시|함께|바로|더욱|아주|매우|너무|아직|이미|계속|직접|먼저|약간|조금)$", -1.8),
+    (r"(하는|되는|있는|없는|라는|다는|이런|그런|저런|어떤|모든|다른|새로운|무려|가장|크게|다시|함께|바로|더욱|아주|매우|너무|아직|이미|계속|직접|먼저|약간|조금|낮은|높은|좋은|작은|많은|적은|같은|넓은)$", -1.8),
     (r"(%|년|월|일|원|달러|억|조|배|주|개|명|위)$", -1.6), (r"[한할될된던인킨린낸운른큰진친]$", -1.3), (r"의$", -1.2),
     (r"(히|게|어|아)$", -1.0), (r"[은는을를이가]$", -0.2), (r"(에|로|도|와|과|에서|부터|까지)$", 0.1), (r"[가-힣A-Za-z0-9]$", -1.3))]
 NEXT_SCORE = [(re.compile(p), v) for p, v in (
@@ -59,12 +60,13 @@ def _len(tokens: list[str]) -> int:
     return len(" ".join(tokens))
 
 
+BIG_NUM, NUM_REST = re.compile(r"\d[조억만천백]+$"), re.compile(r"^(\d|원|여)")      # 1억 4,550만원, 1,280만 원
 AUX_AFTER_GO = re.compile(r"^(있|없|싶|계시|계신|계셨)")
 AUX_AFTER_EO = re.compile(r"^(보|봐|봤|볼|주|줘|준|줄|드리|드릴|드립|두|둔|둘|놓|버리|버린|있|오|와|온|가|간|갈)")
 
 
 def can_break(prev: str, nxt: str) -> bool:
-    if NUM_END.search(prev) and UNIT.match(nxt):
+    if NUM_END.search(prev) and UNIT.match(nxt) or BIG_NUM.search(prev) and NUM_REST.match(nxt):
         return False
     p = prev.rstrip(",")
     if p == prev and p.endswith("고") and AUX_AFTER_GO.match(nxt):      # 보유하고 있는
@@ -78,10 +80,10 @@ def can_break(prev: str, nxt: str) -> bool:
 
 
 def split_sentence(tokens: list[str], max_chars: int | None = None, gaps: list[float] | None = None,
-                   times: list[tuple[float, float]] | None = None) -> list[tuple[int, int]]:
+                   times: list[tuple[float, float]] | None = None, rules: dict | None = None) -> list[tuple[int, int]]:
     """토큰 인덱스 구간 [(i, j), ...]. 한 줄 길이가 ideal에 가깝고, 말이 끊기는 자리에서 나뉘는 조합을 고른다.
     gaps[j] = j번째 단어 앞의 쉼(초). 숨 쉬는 자리에서 끊기 쉽게 한다. times = 단어별 (시작, 끝): 너무 짧게 스치는 줄을 피한다."""
-    r = brand()["subtitle_rules"]
+    r = rules or brand()["subtitle_rules"]
     mx, ideal = max_chars or r["max_chars"], r["ideal_chars"]
     n = len(tokens)
     if n == 0:
@@ -130,26 +132,28 @@ def clean_text(text: str) -> str:
     return text.replace("{", "(").replace("}", ")")
 
 
-def make_cues(sentences: list[list[dict]], drop_fillers: bool = True) -> list[dict]:
-    r = brand()["subtitle_rules"]
+def make_cues(sentences: list[list[dict]], drop_fillers: bool = True, rules: dict | None = None) -> list[dict]:
+    """문장(단어 목록)들 → 자막. rules = 세로 쇼츠처럼 다른 글자 수를 쓸 때(brand.yaml 값 위에 덮어쓴다)."""
+    r = {**brand()["subtitle_rules"], **(rules or {})}
     cues = []
-    for sent in sentences:
+    for no, sent in enumerate(sentences):
         words = [w for k, w in enumerate(sent) if not (drop_fillers and is_filler(sent, k))]
         if not words:
             continue
         toks = [w["w"].strip() for w in words]
         gaps = [0.0] + [max(0.0, b["s"] - a["e"]) for a, b in zip(words, words[1:])]
-        for i, j in split_sentence(toks, gaps=gaps, times=[(w["s"], w["e"]) for w in words]):
-            cues.append({"s": words[i]["s"], "e": words[j - 1]["e"], "text": clean_text(" ".join(toks[i:j]))})
-    # 말이 짧아 0.8초도 안 되는 청크는 앞 청크와 합친다(합쳐도 max_chars 이하일 때)
+        for i, j in split_sentence(toks, gaps=gaps, times=[(w["s"], w["e"]) for w in words], rules=r):
+            cues.append({"s": words[i]["s"], "e": words[j - 1]["e"], "text": clean_text(" ".join(toks[i:j])), "no": no})
+    # 말이 짧아 0.8초도 안 되는 청크는 앞 청크와 합친다(합쳐도 max_chars 이하일 때). keep_sentences 면 다른 문장과는 합치지 않는다
     merged = []
     for c in cues:
         if merged and c["e"] - c["s"] < r["min_duration"] and \
-                len(merged[-1]["text"]) + 1 + len(c["text"]) <= r["max_chars"] and c["s"] - merged[-1]["e"] < 0.3:
-            merged[-1] = {"s": merged[-1]["s"], "e": c["e"], "text": f"{merged[-1]['text']} {c['text']}"}
+                len(merged[-1]["text"]) + 1 + len(c["text"]) <= r["max_chars"] and c["s"] - merged[-1]["e"] < 0.3 and \
+                (c["no"] == merged[-1]["no"] or not r.get("keep_sentences")):
+            merged[-1] = {"s": merged[-1]["s"], "e": c["e"], "text": f"{merged[-1]['text']} {c['text']}", "no": c["no"]}
         else:
             merged.append(c)
-    cues = merged
+    cues = [{k: v for k, v in c.items() if k != "no"} for c in merged]
     # 시작: 말보다 lead초 먼저(앞말이 끝나기 전에는 바꾸지 않는다). 끝: 다음 자막 시작까지 이어 붙인다
     starts = [max(0.0, c["s"] - r["lead"], cues[k - 1]["e"] + 0.03 if k else 0.0) for k, c in enumerate(cues)]
     starts = [min(a, c["s"]) if c["s"] > 0 else a for a, c in zip(starts, cues)]
@@ -194,18 +198,21 @@ def _cut(spans: list[tuple[float, float]], holes: list[tuple[float, float]]) -> 
 
 
 def write_ass(cues: list[dict], path, total: float | None = None, hidden: list[tuple[float, float]] = (),
-              raised: list[tuple[float, float]] = ()) -> None:
-    """바는 영상 내내 떠 있고 글자만 바뀐다. hidden(로고 스팅 등)에서는 바를 끄고, raised(하단 배너)에서는 위로 올린다."""
+              raised: list[tuple[float, float]] = (), spec: dict | None = None) -> None:
+    """바는 영상 내내 떠 있고 글자만 바뀐다. hidden(로고 스팅 등)에서는 바를 끄고, raised(하단 배너)에서는 위로 올린다.
+    spec = 화면 규격(canvas·subtitle_bar·subtitle)이 다른 세로 쇼츠용 값."""
     b = brand()
-    L, F = b["layout"]["subtitle_bar"], ass_font("subtitle")
+    cv = (spec or b)["canvas"]
+    L = spec["subtitle_bar"] if spec else b["layout"]["subtitle_bar"]
+    F = {**ass_font("subtitle", spec["subtitle"]["px"]), "outline": spec["subtitle"]["outline"]} if spec else ass_font("subtitle")
     w, h = L["x1"] - L["x0"], L["y1"] - L["y0"]
     total = total if total is not None else max((c["e"] for c in cues), default=1.0)
     alpha = f"{round(255 * (1 - L['opacity'])):02X}"
     cx, cy = (L["x0"] + L["x1"]) / 2, (L["y0"] + L["y1"]) / 2 + F.get("dy", 0)
     head = f"""[Script Info]
 ScriptType: v4.00+
-PlayResX: {b['canvas']['width']}
-PlayResY: {b['canvas']['height']}
+PlayResX: {cv['width']}
+PlayResY: {cv['height']}
 WrapStyle: 2
 ScaledBorderAndShadow: yes
 YCbCr Matrix: TV.709

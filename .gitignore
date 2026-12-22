@@ -8,6 +8,7 @@ episodes/**/*.wav
 episodes/**/*.mp3
 episodes/**/*.mov
 episodes/**/out/
+episodes/**/media/
 episodes/**/preview/
 longform_studio/fonts/*.ttf
 longform_studio/fonts/*.otf

@@ -42,8 +42,9 @@ class Layer:
 
 
 class Slide:
-    def __init__(self, base: Image.Image | None, gap: int = 10, lead: int | None = None):
+    def __init__(self, base: Image.Image | None, gap: int = 10, lead: int | None = None, size: tuple[int, int] | None = None):
         self.base = base                      # RGB 배경. None = 실사 위에 얹는 투명 화면
+        self.size = size or (base.size if base is not None else (W, H))      # 세로(1080x1920) 화면에서도 같은 모션을 쓴다
         self.pre: list[Layer] = []
         self.steps: list[list[Layer]] = []
         self.gap = gap
@@ -90,9 +91,10 @@ def _ramp(n: int, t: float) -> np.ndarray:
     return np.clip((t * (n + s) - np.arange(n)) / s, 0, 1)
 
 
-def apply(L: Layer, t: float, first: bool = False) -> tuple[Image.Image, int, int]:
-    """진행도 t(0~1]에서의 (그림, x, y)."""
+def apply(L: Layer, t: float, size: tuple[int, int] = (W, H)) -> tuple[Image.Image, int, int]:
+    """진행도 t(0~1]에서의 (그림, x, y). size = 화면 크기."""
     img, x, y, fx = L.img, L.x, L.y, L.fx
+    SW, SH = size
     if t >= 1 or fx == "cut":
         return img, x, y
     w, h = img.size
@@ -100,10 +102,10 @@ def apply(L: Layer, t: float, first: bool = False) -> tuple[Image.Image, int, in
     if fx == "fade":
         return _alpha(img, t), x, y
     if fx == "compress":
-        w2 = max(1, round(w + 0.3 * W * slow))
+        w2 = max(1, round(w + 0.3 * SW * slow))
         return _alpha(img.resize((w2, h), Image.BILINEAR), 1 - slow), x - (w2 - w) // 2, y
     if fx == "float":
-        return _alpha(img, 1 - slow), x, round(y + 0.1 * H * slow)
+        return _alpha(img, 1 - slow), x, round(y + 0.1 * SH * slow)
     if fx == "zoom":
         w2, h2 = max(1, round(w * t)), max(1, round(h * t))
         return _alpha(img.resize((w2, h2), Image.BILINEAR), min(1.0, t * 1.2)), x + (w - w2) // 2, y + (h - h2) // 2
@@ -124,7 +126,7 @@ def apply(L: Layer, t: float, first: bool = False) -> tuple[Image.Image, int, in
         m = _ramp(w // 2 + 1, t)
         return _alpha(img, np.maximum(np.r_[m, np.zeros(w - len(m))], np.r_[np.zeros(w - len(m)), m[::-1]])[None, :]), x, y
     if fx.startswith("fly_"):
-        dx, dy = {"l": (-(x + w), 0), "r": (W - x, 0), "u": (0, -(y + h)), "d": (0, H - y)}[fx[-1]]
+        dx, dy = {"l": (-(x + w), 0), "r": (SW - x, 0), "u": (0, -(y + h)), "d": (0, SH - y)}[fx[-1]]
         return img, round(x + dx * (1 - t)), round(y + dy * (1 - t))
     if fx.startswith("peek_"):
         d, k = fx[-1], 1 - t
@@ -171,7 +173,7 @@ def play(slide: Slide, n: int, starts: list[int]):
     for _, L in ev:
         if L.out_step is not None and L.out_step < len(starts):
             outs[id(L)] = starts[L.out_step]
-    base = slide.base if slide.base is not None else Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    base = slide.base if slide.base is not None else Image.new("RGBA", slide.size, (0, 0, 0, 0))
     pending = sorted(ev, key=lambda e: (e[0], order[id(e[1])]))
     active: list = []
     settled: list[Layer] = []
@@ -199,7 +201,7 @@ def play(slide: Slide, n: int, starts: list[int]):
         if active or special:
             im = done.copy()
             for s, L in sorted(active, key=lambda e: order[id(e[1])]):
-                blit(im, *apply(L, (f - s + 1) / L.dur))
+                blit(im, *apply(L, (f - s + 1) / L.dur, slide.size))
             for L in sorted(special, key=lambda q: order[id(q)]):
                 if id(L) in outs and f >= outs[id(L)]:
                     k = 1 - (f - outs[id(L)] + 1) / OUT_FRAMES

@@ -397,13 +397,16 @@ def _blur(a: np.ndarray, sigma: float) -> np.ndarray:
     return a
 
 
-@functools.lru_cache(maxsize=1)
-def paper() -> Image.Image:
-    """구겨진 종이 배경. assets/paper_bg.jpg|png 가 있으면 그것을 쓰고, 없으면 접힌 자국을 그려 만든다."""
+@functools.lru_cache(maxsize=2)
+def paper(W: int = W, H: int = H) -> Image.Image:
+    """구겨진 종이 배경(크기 W×H). assets/paper_bg.jpg|png 가 있으면 그것을 쓰고, 없으면 접힌 자국을 그려 만든다."""
     for ext in ("png", "jpg"):
         custom = PKG / "assets" / f"paper_bg.{ext}"
         if custom.exists():
-            return Image.open(custom).convert("RGB").resize((W, H), Image.LANCZOS)
+            im = Image.open(custom).convert("RGB")
+            if (im.width > im.height) != (W > H):      # 가로 배경을 세로 화면에 쓸 때는 돌려서 결을 살린다
+                im = im.transpose(Image.ROTATE_90)
+            return im.resize((W, H), Image.LANCZOS)
     rng = np.random.default_rng(3)
     m = 24                                    # 흐림 처리에서 가장자리가 말리지 않게 넓게 그린 뒤 자른다
     w, h = W // 2 + 2 * m, H // 2 + 2 * m

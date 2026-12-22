@@ -72,7 +72,7 @@ def embolden(role: str) -> float:
 
 
 @functools.lru_cache(maxsize=None)
-def ass_font(role: str = "subtitle") -> dict:
+def ass_font(role: str = "subtitle", px: int | None = None) -> dict:
     """libass 용 글꼴 이름·크기. libass는 크기를 OS/2 win ascent+descent 기준으로 잡으므로 실제 글자 px로 환산한다."""
     from fontTools.ttLib import TTFont
     p = font_path(role)
@@ -81,7 +81,8 @@ def ass_font(role: str = "subtitle") -> dict:
     os2 = f["OS/2"]
     ratio = (os2.usWinAscent + os2.usWinDescent) / f["head"].unitsPerEm
     spec = brand()["fonts"][role]
-    out = {"name": fam, "bold": 1 if os2.usWeightClass >= 600 else 0, "size": round(spec["px"] * ratio, 1),
-           "outline": spec.get("outline", 0), "spacing": round(spec["px"] * spec.get("track", 0), 2)}
+    px = px or spec["px"]
+    out = {"name": fam, "bold": 1 if os2.usWeightClass >= 600 else 0, "size": round(px * ratio, 1),
+           "outline": spec.get("outline", 0), "spacing": round(px * spec.get("track", 0), 2)}
     f.close()
     return out

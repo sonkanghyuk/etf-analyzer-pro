@@ -119,13 +119,60 @@ sfx: false                    # true: 움직임마다 작은 효과음(레퍼런
 | `image` | 기사·캡처 | `file crop hl="box:3%,4%,80%,8%\|under:…\|circle:50%,50%\|arrow:…" full=1 banner="문장\|다음 문장"` |
 | `paper` | 큰 글자 | `text="줄1\|강조 줄!"` |
 
-아이콘은 141개가 들어 있다. 이름은 `python -c "from longform_studio import draw; print(draw.icon_names())"`로 본다. 에피소드 폴더의 PNG 파일 이름도 쓸 수 있다.
+아이콘은 163개가 들어 있다. 이름은 `python -c "from longform_studio import draw; print(draw.icon_names())"`로 본다. 에피소드 폴더의 PNG 파일 이름도 쓸 수 있다.
 
 ### 끼워 넣는 장면
 | 이름 | 화면 | 값 |
 |---|---|---|
 | `notice` | 투자 주의 카드 1.2초 + 벨 | `text="줄1\|줄2" head clip mute=1` |
 | `sting` | 로고 등장 3초 + 소리 | `text logo clip=직접 만든 로고 영상 mute=1` |
+
+## 세로 쇼츠 여러 편 (`shorts`)
+
+긴 영상 하나의 말을 나눠 1080×1920 쇼츠 여러 편을 한 번에 만든다. 수페TV에는 쇼츠가 없어서, 롱폼의 색·글꼴·움직임을 세로 화면에 맞게 다시 짰다.
+예시 계획서: [`episodes/gv90_shorts/shorts.md`](../episodes/gv90_shorts/shorts.md) (GV90 영상으로 만든 8편)
+
+```bash
+python -m longform_studio shorts episodes/gv90_shorts --check               # 길이·자막·사진 출처·멈춘 화면 검사
+python -m longform_studio shorts episodes/gv90_shorts --still               # 장면마다 완성된 화면 → out/still_01.jpg …
+python -m longform_studio shorts episodes/gv90_shorts --only 1,3 --preview  # 빠른 저화질
+python -m longform_studio shorts episodes/gv90_shorts                       # 최종 → out/01_….mp4, .srt, contact_01.jpg, upload.txt
+```
+
+```markdown
+---
+sources:
+  main: {srt: long.srt, audio: media/voice.m4a}      # 자막(srt 또는 words.json)과 그 소리
+fix: ["홍치 => 훙치"]                                # 모든 편에서 고칠 받아쓰기
+---
+# 1억 더 냈는데 | 배터리·모터가 똑같다                 ← 화면 위 제목 두 줄(검정 | 빨강)
+file: 01_배터리모터
+say: 187.96-195.55, 206.33-236.37                    ← 쓸 말(원본 시각). 순서를 바꿔 센 말을 앞에 둘 수 있다
+fix: 이야 이거 => |이야 이거                          ← 이 편만. '|낱말' 은 그 낱말부터 새 자막
+title: 업로드 제목
+desc: 설명
+tags: #GV90
+pin: 고정 댓글
+::: hook at=187.96 photo=media/a.jpg top="1억 더 냈는데" main="배터리·모터가/똑같다?" tags="최고가/2억 3,950만원" cues=190.4 credit="찍은 사람, CC BY-SA 4.0"
+::: rank at=206.33 data="가:13950|나:23950!" show="1억 3,950만|2억 3,950만" cues=209.6,211.7
+```
+- `at`·`cues`·`say`는 모두 **원본 시각**이다. 쉼 줄이기와 1.1배속은 알아서 맞춘다.
+- 지키는 규칙(`brand.yaml`의 `shorts:`): 완성 길이 70초 이상, 자막 14자 이하, 오른쪽 아래 버튼 자리 비우기, 소리 −14 LUFS.
+- 소리 파일이 아직 없으면 자막 시각으로 만들고 파일 이름에 `_소리없음`을 붙인다.
+
+| 화면 | 쓰임 | 값 |
+|---|---|---|
+| `hook` | 첫 장면(큰 글 + 사진) | `photo [photo2 side=1 mid=VS] top main label tags credit` |
+| `full` · `pic` | 꽉 찬 사진·영상 / 종이 위 사진 카드 | `photo` 또는 `clip from` · `label lines` / `label cap tags ring` |
+| `rank` | 막대로 줄 세우기(모르는 값은 `?`) | `data show head stamp note` |
+| `same` | 값은 다른데 내용은 같은 표 | `heads subs rows` |
+| `vs` · `score` | 한 판 대결 / 여러 판 점수표 | `topic icon a b sub_a sub_b win` / `a b rounds upto done` |
+| `check` | 되는 것·안 되는 것 표 | `cols rows="차선 유지:o,o"` |
+| `screen` · `road` | 화면 두 개 비교 / 세로 일정표 | `a b stamp` / `items head stamp` |
+| `cards` · `big` · `say` | 아이콘 카드 / 큰 숫자 / 큰 글 | `items` / `label value sub` / `icon lines` |
+| `ask` | 마지막 질문(댓글 유도) | `q a b` |
+
+사진 값: `crop="x,y,너비,높이"`, `focus="0~1,0~1"`(남길 중심), **`mosaic="x,y,너비,높이; …"`(얼굴·번호판 가리기, 원본 사진 좌표)**. 두 번째 사진은 `crop2`처럼 2를 붙인다. 직접 찍은 사진이 아니면 `credit`이 꼭 있어야 한다.
 
 ## 품질 검사
 
@@ -138,6 +185,7 @@ sfx: false                    # true: 움직임마다 작은 효과음(레퍼런
 
 ```bash
 python -m pytest -q longform_studio/tests/test_core.py      # 2초
+python -m pytest -q longform_studio/tests/test_shorts.py    # 약 10초(세로 쇼츠)
 python -m pytest -q longform_studio/tests/test_render.py    # 약 20초(짧은 영상을 실제로 만든다)
 ```
 - 글꼴: Pretendard(SIL OFL, `fonts/Pretendard-LICENSE.txt`), SB 어그로 B와 에스코어 드림은 무료 글꼴이며 저장소에 넣지 않고 각 PC에서 받는다.
