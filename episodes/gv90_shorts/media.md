@@ -2,7 +2,7 @@
 
 | 파일 | 어디서 온 것 | 출처 표기 |
 |---|---|---|
-| `gv90_voice.m4a` | GV90 롱폼 완성본의 소리(시각이 `long.srt`와 같아야 한다) | 직접 녹음 |
+| `gv90_voice.m4a` | Drive의 `현대 GV90_롱폼.mp4`(1317.1초)에서 소리만 그대로 떼어 낸 것: `ffmpeg -i 롱폼.mp4 -vn -c:a copy gv90_voice.m4a`. 화면 속 자막 14곳을 대조해 시각이 `long.srt`와 같음을 확인했다 | 직접 녹음 |
 | `reel1.mp4` `reel2.mp4` `reel3.mp4` | 이미 만든 GV90 릴스 3편(맛보기 편의 소리) | 직접 제작 |
 | `gv90_*.jpg` | GV90 발표 자료(pptx) 안의 사진 | Damian B Oh, CC BY-SA 4.0 |
 | `es9_*.jpg` `m9_wide.jpg` | 같은 발표 자료 | JustAnotherCarDesigner, CC0 |

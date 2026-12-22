@@ -127,6 +127,87 @@ def test_upload_text_has_everything_to_paste(folder):
         assert q in t
 
 
+def test_flash_of_a_subtitle_joins_the_one_before():
+    ws = lambda t, *q: [{"s": t + i * 0.15, "e": t + (i + 1) * 0.15, "w": w} for i, w in enumerate(q)]
+    sents = [ws(0, "좋다고", "하고요", "그러니까", "봐요"), ws(0.6, "디밍")]
+    r = {**brand()["shorts"]["subtitle_rules"], "max_chars": 30}
+    n = lambda **k: len(subtitles.make_cues(sents, rules={**r, **k}))
+    assert n(flash=0) == n() + 1                                                         # 0.15초짜리 자막은 앞 자막에 붙는다
+
+
+# ───────────────────────── 실제 목소리 ─────────────────────────
+def _wav(path, *spans, sec=12, sr=48000):
+    t = np.arange(sec * sr) / sr
+    x = 0.3 * np.sin(2 * np.pi * 220 * t) * sum((t >= a) & (t < b) for a, b in spans)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+def test_exact_time_is_marked_with_a_bang():
+    (_, a, b), (src, c, _) = shorts._says("187.72!-195.55, reel1@0-2.3")
+    assert isinstance(a, shorts.Exact) and a == 187.72 and not isinstance(b, shorts.Exact) and (src, c) == ("reel1", 0.0)
+
+
+@ffmpeg
+def test_cut_in_mid_speech_is_reported_unless_exact(folder):
+    _wav(folder / "a.wav", (0, 1.9), (2.05, 3.9), (10, 12))
+    p = folder / "shorts.md"
+
+    def run(say):
+        p.write_text(PLAN.replace("say: 10-12, 0-4", f"say: 10-12, {say}"), encoding="utf-8")
+        j = shorts.prepare(folder)[0]
+        return j, [i["msg"] for i in shorts.check(j) if "중간에서 잘림" in i["msg"]]
+    assert run("0-4")[1] == []                                                           # 쉼에서 잘렸다
+    assert len(run("0-3")[1]) == 1                                                       # 3초는 말하는 중간
+    job, msgs = run("0-3!")
+    assert msgs == [] and job.ps[1].b == 3.0
+    tail = np.abs(job.ps[1].pcm[-200:]).max()
+    assert tail < 0.1 < np.abs(job.ps[1].pcm[-4000:]).max()                              # 끝은 0.03초에 걸쳐 줄인다
+    assert run("0-3, 3-4")[1] == []                                                      # 바로 이어지는 조각끼리는 끊기지 않는다
+
+
+@ffmpeg
+def test_joined_parts_rest_as_long_as_a_sentence_break(folder):
+    _wav(folder / "a.wav", (0, 5), (10, 12))
+    T = brand()["trim"]
+    rest = (T["keep_after"] + T["keep_before"]) / 1.1
+    p = folder / "shorts.md"
+
+    def gap(say):
+        p.write_text(PLAN.replace("say: 10-12, 0-4", "say: " + say), encoding="utf-8")
+        a, b, *_ = shorts.pieces({"main": shorts.Source(folder, "main", shorts.load(p)[0]["sources"]["main"])}, shorts.load(p)[1][0].meta["say"])
+        return b.out0 - a.dur
+    assert gap("10.1!-11.5!, 0.5!-3!") == pytest.approx(rest, abs=0.02)                  # 말끼리 딱 붙은 자리는 벌린다
+    assert gap("10.1!-11.5!, 11.5!-12") == pytest.approx(0, abs=1e-6)                    # 이어지는 말은 그대로
+    _wav(folder / "a.wav", (0.4, 5), (10, 11.4))
+    assert gap("10.1!-11.5!, 0.3!-3!") == pytest.approx(0, abs=0.02)                     # 이미 0.1초씩 조용하면 더 벌리지 않는다
+
+
+def test_subtitles_change_on_the_same_frame_as_the_picture(folder):
+    job = shorts.prepare(folder)[0]
+    first = lambda t: int(np.ceil(t * 30 - 1e-6))                                        # 자막은 시작 시각이 지난 첫 프레임에 나온다
+    assert all(abs(c["s"] * 30 - (first(c["s"]) - 0.4)) < 0.02 for c in job.cues[1:])
+    assert all(any(first(c["s"]) == q["f0"] for c in job.cues) for q in job.scenes)
+
+
+@ffmpeg
+def test_skip_removes_a_filler_and_pins_move_the_words(folder):
+    _wav(folder / "a.wav", (0, 1.9), (2.2, 2.6), (2.9, 3.9), (10.3, 12))
+    p = folder / "shorts.md"
+    p.write_text(PLAN, encoding="utf-8")
+    full = shorts.prepare(folder)[0]
+    p.write_text(PLAN.replace("audio: a.wav}", "audio: a.wav, skip: 2.1-2.7, pins: 3.2 하고요 | 10.9 네}"), encoding="utf-8")
+    job = shorts.prepare(folder)[0]
+    assert 0.3 < full.ps[1].dur - job.ps[1].dur < 0.8                                    # "음…" 과 그 앞뒤 쉼이 빠졌다
+    src = shorts.Source(folder, "main", shorts.load(p)[0]["sources"]["main"])
+    at = {w["w"]: w["s"] for w in src.words}
+    assert at["하고요"] == pytest.approx(3.2, abs=0.02) and at["네"] == pytest.approx(10.9, abs=0.02) and at["배터리는"] == pytest.approx(10.3, abs=0.03)
+    raw = {w["w"]: w["s"] for w in src.raw}
+    assert src.heard(raw["네"]) == at["네"]                                               # 계획서의 자막 시각은 들리는 시각으로 옮겨진다
+    assert list((folder / "out").glob(".levels_main_*.npy"))                             # 소리 크기는 한 번만 잰다
+
+
 # ───────────────────────── 화면 ─────────────────────────
 LONG = "아주 긴 글이 들어와도 줄어들어야 한다"
 SAMPLES = [
@@ -242,12 +323,7 @@ def test_clip_shorter_than_the_scene_is_reported(folder, clip):
 # ───────────────────────── 아주 짧은 한 편 ─────────────────────────
 @ffmpeg
 def test_render_a_tiny_short_with_voice(folder):
-    sr = 48000
-    t = np.arange(12 * sr) / sr
-    x = 0.3 * np.sin(2 * np.pi * 220 * t) * ((t < 1.9) | ((t > 2.05) & (t < 3.9)) | (t > 10))
-    with wave.open(str(folder / "a.wav"), "wb") as w:
-        w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
-        w.writeframes((x * 32767).astype("<i2").tobytes())
+    _wav(folder / "a.wav", (0, 1.9), (2.05, 3.9), (10, 12))
     job = shorts.prepare(folder)[0]
     assert job.voiced and job.ps[1].a == 0.0                                        # 원본 맨 앞에서 시작하는 말은 깎지 않는다
     out = folder / "out"

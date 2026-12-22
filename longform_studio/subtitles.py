@@ -149,7 +149,7 @@ def make_cues(sentences: list[list[dict]], drop_fillers: bool = True, rules: dic
     for c in cues:
         if merged and c["e"] - c["s"] < r["min_duration"] and \
                 len(merged[-1]["text"]) + 1 + len(c["text"]) <= r["max_chars"] and c["s"] - merged[-1]["e"] < 0.3 and \
-                (c["no"] == merged[-1]["no"] or not r.get("keep_sentences")):
+                (c["no"] == merged[-1]["no"] or not r.get("keep_sentences") or c["e"] - c["s"] < r.get("flash", 0)):
             merged[-1] = {"s": merged[-1]["s"], "e": c["e"], "text": f"{merged[-1]['text']} {c['text']}", "no": c["no"]}
         else:
             merged.append(c)

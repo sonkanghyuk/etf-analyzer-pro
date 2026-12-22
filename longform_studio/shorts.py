@@ -7,11 +7,12 @@
     sources:
       main: {srt: 자막.srt, audio: 원본.m4a}                 # audio가 없으면 소리 없이 자막 시각으로 만든다
       reel1: {srt: reel1.srt, audio: reel1.mp4, speed: 1}   # 이미 빠르게 한 소리는 speed: 1
+                                                            # skip: 616.7-617.8 → 지울 군말("음…"), pins: 572.0 라이다가 | … → 소리로 확인한 낱말 시작
     fix: ["홍치 => 훙치"]                                    # 받아쓰기 고치기(모든 편)
     ---
     # 1억 더 냈는데 | 배터리·모터가 똑같다                      ← 제목 두 줄(검정 | 빨강)
     file: 01_배터리모터
-    say: 187.9-195.5, 207.3-236.5, reel1@0-2.3               ← 쓸 말(순서를 바꿔도 된다)
+    say: 187.9-195.5, 207.3-236.5!, reel1@0-2.3              ← 쓸 말(순서를 바꿔도 된다). 가까운 쉼에서 자르고, 끝에 ! 를 붙이면 정확히 그 시각에 자른다
     title: 업로드 제목   /  desc: 설명  /  tags: #GV90  /  pin: 고정 댓글
     ::: hook at=187.9 photo=a.jpg top="…" main="…"
     ::: rank at=207.3 data="…" cues=209.8,217.7
@@ -24,15 +25,17 @@ import re
 import shlex
 import shutil
 import subprocess
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
 import yaml
 from PIL import Image, ImageDraw
 
-from . import media, motion, sound, subtitles, transcript, vertical
+from . import align, media, motion, sound, subtitles, transcript, vertical
 from .brand import brand, color, font, font_path
 from .compose import TAGS, TO709
 from .plan import parse_time
@@ -55,10 +58,19 @@ class Short:
         return self.meta.get("file") or f"{self.no:02d}_" + re.sub(r"[^\w가-힣]+", "", self.title[1] or self.title[0])[:20]
 
 
+class Exact(float):
+    """'205.98!' — 가까운 쉼으로 옮기지 말고 여기서 정확히 자른다."""
+
+
+def _time(s: str) -> float:
+    s = s.strip()
+    return Exact(parse_time(s[:-1])) if s.endswith("!") else parse_time(s)
+
+
 def _when(s: str) -> tuple[str, float]:
     """'reel1@2.33' 또는 '03:07.9' → (소리 이름, 초)."""
     src, at, t = s.strip().rpartition("@")
-    return (src if at else "main"), parse_time(t)
+    return (src if at else "main"), _time(t)
 
 
 def _says(s: str) -> list[tuple[str, float, float]]:
@@ -66,7 +78,7 @@ def _says(s: str) -> list[tuple[str, float, float]]:
     for q in (v.strip() for v in s.split(",")):
         if q:
             src, a = _when(q.split("-")[0])
-            out.append((src, a, parse_time(q.split("-")[1])))
+            out.append((src, a, _time(q.split("-")[1])))
     return out
 
 
@@ -167,19 +179,52 @@ class Source:
     """원본 하나: 낱말 시각 + (있으면) 소리."""
 
     def __init__(self, folder: Path, name: str, cfg: dict):
-        self.name, self.cfg = name, cfg
+        self.name, self.cfg, self.folder = name, cfg, folder
         self.speed = float(cfg.get("speed", brand()["shorts"]["speed"]))
         w = folder / (cfg.get("words") or cfg["srt"])
-        self.words = json.loads(w.read_text(encoding="utf-8")) if w.suffix == ".json" else transcript.from_subtitle_file(w)
+        self.known = w.suffix == ".json"                                  # 낱말마다 잰 시각이 있으면 맞출 필요가 없다
+        self.raw = json.loads(w.read_text(encoding="utf-8")) if self.known else transcript.from_subtitle_file(w)
         a = folder / cfg["audio"] if cfg.get("audio") else None
         self.audio = a if a and a.exists() else None
-        self._db = None
+        self.skip = [(parse_time(x), parse_time(y)) for x, y in (q.split("-") for q in str(cfg.get("skip", "")).split(",") if q.strip())]
+        self.pins = [(parse_time(t), w) for t, w in (q.split() for q in str(cfg.get("pins", "")).split("|") if q.strip())]
 
-    @property
+    @cached_property
     def db(self) -> np.ndarray:
-        if self._db is None:
-            self._db = media.levels(self.audio)
-        return self._db
+        """10ms마다의 소리 크기. 지울 군말(skip)은 조용한 것으로 친다. 긴 원본을 편마다 다시 풀지 않게 저장해 둔다."""
+        st = self.audio.stat()
+        c = self.folder / "out" / f".levels_{self.name}_{st.st_size}_{st.st_mtime_ns}.npy"
+        if c.exists():
+            db = np.load(c)
+        else:
+            db = media.levels(self.audio)
+            c.parent.mkdir(exist_ok=True)
+            tmp = c.with_name(f"{c.stem}_{os.getpid()}.npy")
+            np.save(tmp, db)
+            os.replace(tmp, c)
+        db = db.copy()
+        for a, b in self.skip:
+            db[int(a / media.HOP):int(b / media.HOP)] = -100.0
+        return db
+
+    @cached_property
+    def words(self) -> list[dict]:
+        """낱말 시각. 소리가 있으면 자막 시각을 실제 말에 맞춘다."""
+        if self.known or not self.audio:
+            return self.raw
+        return align.align(self.raw, self.db, media.threshold(self.db), [(align.find(self.raw, w, t), t) for t, w in self.pins])
+
+    def heard(self, t: float) -> float:
+        """계획서에 적은 자막 시각 → 그 낱말이 실제로 들리는 시각."""
+        if self.words is self.raw:
+            return t
+        s = np.array([w["s"] for w in self.raw])
+        i = int(np.argmin(abs(s - t)))
+        if abs(s[i] - t) <= 0.12:                 # 낱말의 시작을 적은 것
+            return self.words[i]["s"]
+        i = max(0, int(np.searchsorted(s, t)) - 1)
+        a, b = self.raw[i], self.words[i]
+        return b["s"] + min(max((t - a["s"]) / max(a["e"] - a["s"], 0.01), 0.0), 1.0) * (b["e"] - b["s"])
 
     def quiet_near(self, t: float, reach: float = 0.2) -> float:
         """t 가까이에서 가장 조용한 순간. 자막 시각이 조금 틀려도 말이 잘리지 않게 한다."""
@@ -206,6 +251,12 @@ class Piece:
     out0: float = 0.0
     dur: float = 0.0                       # 완성본에서의 길이
     pcm: np.ndarray | None = None
+    plan: tuple[float, float] | None = None        # 계획서에 적은 시작·끝(실제로 자른 a·b 는 가까운 쉼으로 조금 옮겨진다)
+    heard: Callable[[float], float] = float        # 자막 시각 → 실제로 들리는 시각
+    rough: list[float] = field(default_factory=list)       # 말하는 중간에서 잘린 자리
+
+    def __post_init__(self):
+        self.plan = self.plan or (self.a, self.b)
 
     def out(self, t: float) -> float:
         raw = sum(y - x for x, y in self.keep) or 1e-6
@@ -222,6 +273,12 @@ def _tempo(x: np.ndarray, speed: float) -> np.ndarray:
     return np.frombuffer(r.stdout, "<f4").reshape(-1, 2)
 
 
+def _in_speech(loud: np.ndarray, t: float, room: float = 0.06) -> bool:
+    """t 의 앞뒤로 room 초 넘게 소리가 이어지는가 = 말하는 중간인가."""
+    i, n = int(t / media.HOP), int(room / media.HOP)
+    return n <= i < len(loud) - n and bool(loud[i - n:i + n + 1].all())
+
+
 def _gaps(words: list[dict], a: float, b: float) -> list[tuple[float, float]]:
     """소리가 없을 때: 자막 사이 빈칸을 쉼으로 본다."""
     out, cur = [], a
@@ -234,15 +291,21 @@ def _gaps(words: list[dict], a: float, b: float) -> list[tuple[float, float]]:
     return out
 
 
+def _follows(p: Piece, src: str, a: float) -> bool:
+    """바로 뒤로 이어지는 말인가(나눠 적었지만 원본에서는 붙어 있다)."""
+    return p.src == src and abs(a - p.b) < 0.15
+
+
 def pieces(sources: dict[str, Source], say: list[tuple[str, float, float]], voice: bool = True) -> list[Piece]:
-    out, t = [], 0.0
-    mn = brand()["trim"]["min_silence"]
+    out, t, hush = [], 0.0, 0.0                 # hush = 앞 조각의 끝에 남은 조용한 시간
+    T = brand()["trim"]
+    mn, rest = T["min_silence"], T["keep_after"] + T["keep_before"]
     for name, a, b in say:
         if name not in sources:
             raise ValueError(f"say 에 적은 '{name}' 이 sources 에 없습니다")
         S = sources[name]
         if S.audio and voice:
-            a2, b2 = S.quiet_near(a), S.quiet_near(b)
+            a2, b2 = (float(v) if isinstance(v, Exact) else S.quiet_near(v) for v in (a, b))
             db = S.db[int(a2 / media.HOP):int(b2 / media.HOP)]
             loud = db > media.threshold(S.db)
             edge = np.flatnonzero(np.diff(np.r_[0, loud.astype(np.int8), 0]))
@@ -253,6 +316,11 @@ def pieces(sources: dict[str, Source], say: list[tuple[str, float, float]], voic
                     sil.append((cur * media.HOP, x * media.HOP))
                 cur = y
             keep = media.keep_ranges(b2 - a2, sil)
+            raw = sum(y - x for x, y in keep)
+            head, end = (media.map_time(v * media.HOP, keep) for v in (voiced[0][0], voiced[-1][1])) if voiced else (raw, 0.0)
+            if out and not _follows(out[-1], name, a2):                # 다른 대목을 붙인 자리도 문장 사이만큼은 쉰다
+                t += max(0.0, rest - hush - head) / S.speed
+            hush = raw - end
             pcm = sound.decode(S.audio, a2, b2 - a2)
             n = int(0.005 * sound.SR)
             ramp = np.linspace(0, 1, n, dtype=np.float32)[:, None]
@@ -263,12 +331,17 @@ def pieces(sources: dict[str, Source], say: list[tuple[str, float, float]], voic
                     q[:n] *= ramp
                     q[-n:] *= ramp[::-1]
                 part.append(q)
+            if isinstance(b, Exact) and part and len(part[-1]) > 4 * n:       # 말을 끊은 자리는 0.03초에 걸쳐 줄인다
+                m = min(int(0.03 * sound.SR), len(part[-1]))
+                part[-1][-m:] *= np.linspace(1, 0, m, dtype=np.float32)[:, None]
             x = _tempo(np.concatenate(part), S.speed)
-            p = Piece(name, a2, b2, keep, t, len(x) / sound.SR, x)
+            alls = S.db > media.threshold(S.db)
+            p = Piece(name, a2, b2, keep, t, len(x) / sound.SR, x, (a, b), S.heard,
+                      [c for v, c in ((a, a2), (b, b2)) if not isinstance(v, Exact) and _in_speech(alls, c)])
         else:
             ws = [w for w in S.words if a - 0.02 <= (w["s"] + w["e"]) / 2 <= b + 0.02]
             keep = media.keep_ranges(b - a, _gaps(ws, a, b))
-            p = Piece(name, a, b, keep, t, sum(y - x for x, y in keep) / S.speed)
+            p = Piece(name, a, b, keep, t, sum(y - x for x, y in keep) / S.speed, plan=(a, b), heard=S.heard)
         out.append(p)
         t += p.dur
     return out
@@ -284,7 +357,7 @@ def out_sentences(sources: dict[str, Source], ps: list[Piece], fixes) -> list[di
         for w in fix_words(ws, fixes):
             s, e = p.out(w["s"]), p.out(w["e"])
             words.append({"s": round(s, 3), "e": round(max(e, s + 0.04), 3), "w": w["w"].lstrip("|"), "new": w["w"].startswith("|")})
-        joined = k + 1 < len(ps) and ps[k + 1].src == p.src and abs(ps[k + 1].a - p.b) < 0.15      # 이어지는 말이면 끊지 않는다
+        joined = k + 1 < len(ps) and _follows(p, ps[k + 1].src, ps[k + 1].a)      # 이어지는 말이면 끊지 않는다
         out.append((words, joined))
     res, cur = [], []
 
@@ -305,10 +378,11 @@ def out_sentences(sources: dict[str, Source], ps: list[Piece], fixes) -> list[di
 def locate(ps: list[Piece], when: tuple[str, float], where: str, lo: float = 0.0, hi: float = 1e9) -> float:
     """원본 시각 → 완성본 시각. 같은 시각이 두 조각에 걸치면(한 조각의 끝 = 다른 조각의 시작) lo~hi 안에 드는 쪽, 그다음 조각의 시작 쪽을 고른다."""
     src, t = when
-    c = [(p.out(t), p) for p in ps if p.src == src and p.a - 0.3 <= t <= p.b + 0.3]
+    c = [(p.out0 if abs(t - p.plan[0]) < 0.03 else p.out(p.heard(t)), p.plan[0] - t, t - p.plan[1])
+         for p in ps if p.src == src and p.plan[0] - 0.3 <= t <= p.plan[1] + 0.3]
     if not c:
         raise ValueError(f"{where}: {src}@{t:.1f}초는 이 편에서 쓰는 말(say) 밖입니다")
-    return min(c, key=lambda q: (not lo - 0.05 <= q[0] <= hi + 0.05, max(q[1].a - t, t - q[1].b, 0) > 0.05, abs(q[1].a - t) > 0.05, q[0]))[0]
+    return min(c, key=lambda q: (not lo - 0.05 <= q[0] <= hi + 0.05, max(q[1], q[2], 0) > 0.05, abs(q[1]) > 0.05, q[0]))[0]
 
 
 # ───────────────────────── 한 편 ─────────────────────────
@@ -336,6 +410,8 @@ def make_job(folder: Path, meta: dict, sources: dict[str, Source], s: Short) -> 
     cues = subtitles.make_cues(out_sentences(sources, ps, fixes), rules=S["subtitle_rules"])
     speech = ps[-1].out0 + ps[-1].dur
     total = round((speech + float(s.meta.get("tail", S["tail"]))) * FPS)
+    for c in cues:                              # 자막은 시작 시각이 지난 첫 프레임에 나온다. 화면과 같은 프레임에서 바뀌게 맞춘다
+        c["s"], c["e"] = (max(0.0, round((round(c[k] * FPS) - 0.4) / FPS, 3)) for k in "se")
     if cues:
         cues[0]["s"] = 0.0
         cues[-1]["e"] = round(total / FPS, 3)
@@ -403,6 +479,11 @@ def check(job: Job) -> list[dict]:
     elif sec < S["aim_seconds"]:
         out.append({"level": "info", "at": "-", "msg": f"길이 {sec:.1f}초(목표 {S['aim_seconds']}초)"})
     out += [{"level": "warn", "at": "-", "msg": f"고치기(fix) '{u}' 와 맞는 말이 없음"} for u in job.unused]
+    for k, p in enumerate(job.ps):
+        for c in p.rough:                                          # 바로 이어지는 조각끼리는 붙여도 말이 끊기지 않는다
+            near = [q for q in (job.ps[k - 1] if k and c == p.a else None, job.ps[k + 1] if c == p.b and k + 1 < len(job.ps) else None) if q]
+            if not any(q.src == p.src and abs((q.b if c == p.a else q.a) - c) < 0.05 for q in near):
+                out.append({"level": "warn", "at": mm(p.out(c)), "msg": f"말하는 중간에서 잘림({p.src} {c:.2f}초)"})
     r = S["subtitle_rules"]
     for c in job.cues:
         if len(c["text"]) > r["max_chars"]:
@@ -575,9 +656,11 @@ def credits(job: Job) -> str:
     return " / ".join(out) or "직접 촬영·직접 제작"
 
 
-def _check(folder: str, no: int) -> list[dict]:
-    """편 하나를 별도 프로세스에서 검사한다."""
-    return check(prepare(Path(folder), [no])[0])
+def _check(folder: str, no: int) -> tuple[str, list[dict], str]:
+    """편 하나를 별도 프로세스에서 검사한다 → (요약, 고칠 것, 올릴 글)."""
+    j = prepare(Path(folder), [no])[0]
+    return (f"{no}. {j.short.title[0]} / {j.short.title[1]} — {j.total / FPS:.1f}초, 장면 {len(j.scenes)}, 자막 {len(j.cues)}, "
+            f"{'목소리 있음' if j.voiced else '소리 없음(원본 소리 파일이 아직 없음)'}"), check(j), upload_text([j])
 
 
 def _one(folder: str, no: int, preview: bool) -> tuple[int, str, list[dict]]:
@@ -599,27 +682,25 @@ def prepare(folder: Path, only: list[int] | None = None) -> list[Job]:
 def main(a) -> None:
     folder = Path(a.folder)
     only = [int(v) for v in a.only.split(",")] if a.only else None
-    jobs = prepare(folder, only)
+    nos = [q.no for q in load(folder / "shorts.md")[1] if not only or q.no in only]
     out = folder / "out"
     out.mkdir(exist_ok=True)
-    bad = 0
-    with ProcessPoolExecutor(min(len(jobs), a.jobs or os.cpu_count() or 2)) as ex:
-        found = list(ex.map(_check, [str(folder)] * len(jobs), [j.short.no for j in jobs]))
-    for j, iss in zip(jobs, found):
-        bad += sum(i["level"] == "error" for i in iss)
-        print(f"{j.short.no}. {j.short.title[0]} / {j.short.title[1]} — {j.total / FPS:.1f}초, 장면 {len(j.scenes)}, 자막 {len(j.cues)}, "
-              f"{'목소리 있음' if j.voiced else '소리 없음(원본 소리 파일이 아직 없음)'}")
+    with ProcessPoolExecutor(min(len(nos), a.jobs or os.cpu_count() or 2)) as ex:
+        found = list(ex.map(_check, [str(folder)] * len(nos), nos))
+    for name, iss, _ in found:
+        print(name)
         for i in iss:
             print(f"   [{i['level']}] {i['at']} {i['msg']}")
-    (out / "upload.txt").write_text(upload_text(jobs), encoding="utf-8")
+    bad = sum(i["level"] == "error" for _, iss, _ in found for i in iss)
+    (out / "upload.txt").write_text("\n".join(t for *_, t in found), encoding="utf-8")
     if a.check:
         return
     if a.still:
-        for j in jobs:
+        for j in prepare(folder, only):
             print("   화면:", sheet(stills(j), out / f"still_{j.short.no:02d}.jpg"))
         return
     with ProcessPoolExecutor(a.jobs or 2) as ex:
-        for no, f, iss in ex.map(_one, [str(folder)] * len(jobs), [j.short.no for j in jobs], [a.preview] * len(jobs)):
+        for no, f, iss in ex.map(_one, [str(folder)] * len(nos), nos, [a.preview] * len(nos)):
             print(f"완료 {no}: {f}")
             for i in iss:
                 print(f"   [{i['level']}] {i['msg']}")

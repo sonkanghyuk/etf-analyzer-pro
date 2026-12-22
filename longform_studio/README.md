@@ -142,12 +142,17 @@ python -m longform_studio shorts episodes/gv90_shorts                       # �
 ```markdown
 ---
 sources:
-  main: {srt: long.srt, audio: media/voice.m4a}      # 자막(srt 또는 words.json)과 그 소리
+  main:
+    srt: long.srt                                    # 자막(srt) 또는 낱말 시각(words: words.json)
+    audio: media/voice.m4a
+    speed: 1.05                                      # 적지 않으면 1.1배
+    skip: 616.7-617.8                                # 지울 군말("음…")
+    pins: 572.0 라이다가 | 924.9 2억                  # 소리로 확인한 낱말 시작(들리는 초 + 낱말)
 fix: ["홍치 => 훙치"]                                # 모든 편에서 고칠 받아쓰기
 ---
 # 1억 더 냈는데 | 배터리·모터가 똑같다                 ← 화면 위 제목 두 줄(검정 | 빨강)
 file: 01_배터리모터
-say: 187.96-195.55, 206.33-236.37                    ← 쓸 말(원본 시각). 순서를 바꿔 센 말을 앞에 둘 수 있다
+say: 187.96-195.55, 206.33-236.37!                   ← 쓸 말(원본 시각). 순서를 바꿔 센 말을 앞에 둘 수 있다. ! 는 정확히 그 자리에서 자르기
 fix: 이야 이거 => |이야 이거                          ← 이 편만. '|낱말' 은 그 낱말부터 새 자막
 title: 업로드 제목
 desc: 설명
@@ -156,7 +161,9 @@ pin: 고정 댓글
 ::: hook at=187.96 photo=media/a.jpg top="1억 더 냈는데" main="배터리·모터가/똑같다?" tags="최고가/2억 3,950만원" cues=190.4 credit="찍은 사람, CC BY-SA 4.0"
 ::: rank at=206.33 data="가:13950|나:23950!" show="1억 3,950만|2억 3,950만" cues=209.6,211.7
 ```
-- `at`·`cues`·`say`는 모두 **원본 시각**이다. 쉼 줄이기와 1.1배속은 알아서 맞춘다.
+- `at`·`cues`·`say`는 모두 **원본 시각**이다. 쉼 줄이기와 배속은 알아서 맞춘다. 다른 대목을 이어 붙인 자리도 문장 사이만큼(0.16초) 쉰다.
+- 자막 파일의 시각은 한 줄 단위라 낱말마다 0.2~0.4초씩 어긋난다. 소리 파일이 있으면 말과 쉼을 맞춰 낱말 시각을 다시 잡고(`align.py`), `at`·`cues`도 그 낱말이 실제로 들리는 때로 옮긴다. 그래도 어긋난 낱말은 `pins`로 고정한다.
+- `say`의 시작·끝은 가까운 쉼으로 옮겨 자른다. 검사에 '말하는 중간에서 잘림'이 나오면 시각을 고치거나, 귀로 확인한 자리에 `205.98!`처럼 느낌표를 붙인다.
 - 지키는 규칙(`brand.yaml`의 `shorts:`): 완성 길이 70초 이상, 자막 14자 이하, 오른쪽 아래 버튼 자리 비우기, 소리 −14 LUFS.
 - 소리 파일이 아직 없으면 자막 시각으로 만들고 파일 이름에 `_소리없음`을 붙인다.
 
@@ -188,7 +195,8 @@ pin: 고정 댓글
 
 ```bash
 python -m pytest -q longform_studio/tests/test_core.py      # 2초
-python -m pytest -q longform_studio/tests/test_shorts.py    # 약 10초(세로 쇼츠)
+python -m pytest -q longform_studio/tests/test_align.py     # 1초(자막 시각을 목소리에 맞추기)
+python -m pytest -q longform_studio/tests/test_shorts.py    # 약 30초(세로 쇼츠)
 python -m pytest -q longform_studio/tests/test_render.py    # 약 20초(짧은 영상을 실제로 만든다)
 ```
 - 글꼴: Pretendard(SIL OFL, `fonts/Pretendard-LICENSE.txt`), SB 어그로 B와 에스코어 드림은 무료 글꼴이며 저장소에 넣지 않고 각 PC에서 받는다.
