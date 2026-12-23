@@ -1,9 +1,11 @@
 """존버나드 쇼츠 스튜디오 실행기: 의존성·FFmpeg·포트를 확인하고 서버를 연다."""
 from __future__ import annotations
 
+import json
 import socket
 import sys
 import threading
+import urllib.request
 import webbrowser
 from pathlib import Path
 
@@ -36,6 +38,16 @@ def port_free(host: str, port: int) -> bool:
         return s.connect_ex((host, port)) != 0
 
 
+def is_studio(url: str, app_name: str) -> bool:
+    """그 주소에 이미 켜져 있는 것이 이 프로그램인지 확인한다."""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(url + "api/status", timeout=5) as r:
+            return json.load(r).get("app") == app_name
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def main() -> None:
     if not check():
         input("엔터를 누르면 종료합니다...") if sys.stdin and sys.stdin.isatty() else None
@@ -45,6 +57,13 @@ def main() -> None:
 
     port = config.PORT
     while not port_free(config.HOST, port):
+        # 두 번째 서버를 띄우면 같은 DB를 쓰는 첫 서버의 렌더링이 '중단됨'으로 바뀌므로 브라우저만 연다.
+        url = f"http://{config.HOST}:{port}/"
+        if is_studio(url, config.APP_NAME):
+            print(f"이미 실행 중입니다: {url}")
+            if "--no-browser" not in sys.argv:
+                webbrowser.open(url)
+            return
         print(f"[알림] 포트 {port}이(가) 사용 중입니다. 다음 포트를 확인합니다.")
         port += 1
         if port > config.PORT + 20:
